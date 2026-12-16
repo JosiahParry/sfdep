@@ -14,6 +14,7 @@ local_jc_uni(
   wt = st_weights(nb, style = "B"),
   nsim = 499,
   alternative = "two.sided",
+  ties.method = "average",
   iseed = NULL
 )
 ```
@@ -47,6 +48,12 @@ local_jc_uni(
 
   default `"greater"`. One of `"less"` or `"greater"`.
 
+- ties.method:
+
+  default `"average"` passed through to `rank`, can take values accepted
+  by `rank`: `c("average", "first", "last", "random", "max", "min")`,
+  see [`rank`](https://rdrr.io/r/base/rank.html)
+
 - iseed:
 
   default NULL, used to set the seed; the output will only be
@@ -68,7 +75,8 @@ half of observations.
 P-values are estimated using a conditional permutation approach. This
 creates a reference distribution from which the observed statistic is
 compared. For more see [Geoda
-Glossary](https://geodacenter.github.io/glossary.html#ppvalue). Calls
+Glossary](https://raw.githubusercontent.com/GeoDaCenter/GeoDaCenter.github.io/refs/heads/update-1.22/glossary.html#ppvalue).
+Calls
 [`spdep::local_joincount_uni()`](https://r-spatial.github.io/spdep/reference/local_joincount_uni.html).
 
 ## Examples
@@ -94,16 +102,16 @@ tidyr::unnest(res, jc)
 #> # A tibble: 85 × 13
 #>    top_crime nb        wt           BB `Pr(z != E(BBi))` sim_rank p_sim_pysal_ge
 #>    <fct>     <nb>      <list>    <dbl>             <dbl>    <int>          <dbl>
-#>  1 TRUE      <int [4]> <dbl [4]>     1             0.924      231          0.25 
+#>  1 TRUE      <int [4]> <dbl [4]>     1             0.92       231          0.25 
 #>  2 FALSE     <int [6]> <dbl [6]>     0            NA           NA         NA    
 #>  3 FALSE     <int [6]> <dbl [6]>     0            NA           NA         NA    
 #>  4 FALSE     <int [4]> <dbl [4]>     0            NA           NA         NA    
 #>  5 FALSE     <int [3]> <dbl [3]>     0            NA           NA         NA    
-#>  6 TRUE      <int [7]> <dbl [7]>     2             0.944      265          0.368
+#>  6 TRUE      <int [7]> <dbl [7]>     2             0.94       265          0.368
 #>  7 FALSE     <int [3]> <dbl [3]>     0            NA           NA         NA    
-#>  8 TRUE      <int [3]> <dbl [3]>     1             0.876      282          0.326
+#>  8 TRUE      <int [3]> <dbl [3]>     1             0.872      282          0.326
 #>  9 FALSE     <int [5]> <dbl [5]>     0            NA           NA         NA    
-#> 10 TRUE      <int [5]> <dbl [5]>     2             0.608      349          0.456
+#> 10 TRUE      <int [5]> <dbl [5]>     2             0.604      349          0.456
 #> # ℹ 75 more rows
 #> # ℹ 6 more variables: p_sim_pysal_gt <dbl>, largereq <dbl>, larger <dbl>,
 #> #   olargereq <int>, olarger <int>, geometry <MULTIPOLYGON>

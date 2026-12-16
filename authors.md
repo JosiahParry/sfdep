@@ -13,13 +13,13 @@ Source:
 [`DESCRIPTION`](https://github.com/josiahparry/sfdep/blob/main/DESCRIPTION)
 
 Parry J, Locke D (2026). *sfdep: Spatial Dependence for Simple
-Features*. R package version 0.2.4.9000,
+Features*. R package version 0.2.5.9000,
 <https://sfdep.josiahparry.com>.
 
     @Manual{,
       title = {sfdep: Spatial Dependence for Simple Features},
       author = {Josiah Parry and Dexter Locke},
       year = {2026},
-      note = {R package version 0.2.4.9000},
+      note = {R package version 0.2.5.9000},
       url = {https://sfdep.josiahparry.com},
     }

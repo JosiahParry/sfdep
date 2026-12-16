@@ -75,7 +75,7 @@ global_c_perm(x, nb, wt)
 #> weights: listw  
 #> number of simulations + 1: 500 
 #> 
-#> statistic = 0.56459, observed rank = 1, p-value = 0.002
+#> statistic = 0.56459, observed rank = 1, p-value < 2.2e-16
 #> alternative hypothesis: greater
 #> 
 ```

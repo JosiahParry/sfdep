@@ -51,13 +51,9 @@ geo <- sf::st_geometry(guerry)
 st_dist_band(geo, upper = critical_threshold(geo))
 #> ! Polygon provided. Using point on surface.
 #> Warning: neighbour object has 24 sub-graphs
-#> Warning: neighbour object has 2 sub-graphs
 #> Neighbour list object:
 #> Number of regions: 85 
-#> Number of nonzero links: 272 
-#> Percentage nonzero weights: 3.764706 
-#> Average number of links: 3.2 
-#> 1 region with no links:
-#> 31
-#> 2 disjoint connected subgraphs
+#> Number of nonzero links: 274 
+#> Percentage nonzero weights: 3.792388 
+#> Average number of links: 3.223529 
 ```

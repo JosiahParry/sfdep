@@ -15,7 +15,7 @@ nmt_perm_impl(knn_nb, listw)
 - knn_nb:
 
   a list with numeric elements. For example as made by
-  [`dbscan::adjacencylist()`](https://rdrr.io/pkg/dbscan/man/NN.html)
+  [`dbscan::adjacencylist()`](https://michael.hahsler.net/dbscan/reference/NN.html)
 
 - listw:
 
