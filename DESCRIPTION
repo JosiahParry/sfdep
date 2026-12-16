@@ -9,8 +9,8 @@ Authors@R: c(
   )
 Description: An interface to 'spdep' to integrate with 'sf' objects and the 'tidyverse'.
 License: GPL-3
-URL: https://sfdep.josiahparry.com, https://github.com/josiahparry/sfdep
-Suggests: 
+URL: https://sfdep.josiahparry.com, https://github.com/josiahparry/sfdep, https://josiahparry.github.io/sfdep/
+Suggests:
     broom,
     dbscan,
     dplyr,
@@ -27,6 +27,7 @@ Suggests:
     tibble,
     tidyr,
     vctrs,
+    readr,
     yaml,
     zoo,
     Kendall,
@@ -42,6 +43,7 @@ Imports:
     spdep,
     stats,
     rlang
-Depends: 
+Depends:
     R (>= 3.5.0)
 LazyData: true
+Config/roxygen2/version: 8.1.0
