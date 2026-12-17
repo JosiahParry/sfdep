@@ -9,7 +9,7 @@ Authors@R: c(
   )
 Description: An interface to 'spdep' to integrate with 'sf' objects and the 'tidyverse'.
 License: GPL-3
-URL: https://sfdep.josiahparry.com, https://github.com/josiahparry/sfdep, https://josiahparry.github.io/sfdep/
+URL: https://github.com/josiahparry/sfdep, https://josiahparry.github.io/sfdep/
 Suggests:
     broom,
     dbscan,
@@ -31,7 +31,7 @@ Suggests:
     yaml,
     zoo,
     Kendall,
-    igraph,
+    igraph (>= 1.0.0),
     tidygraph
 Config/testthat/edition: 3
 Encoding: UTF-8

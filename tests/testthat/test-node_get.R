@@ -41,7 +41,7 @@ test_that("nbs is spdep compliant", {
   expect_s3_class(nb, c("nb", "list"))
 
   # expect identical adjacency lists
-  ig_adj_list <- igraph::get.adjlist(net)
+  ig_adj_list <- igraph::as_adj_list(net)
 
   expect_equal(
     nb,
@@ -53,7 +53,7 @@ test_that("nbs is spdep compliant", {
   n2 <- mutate(net, edge_list = node_get_edge_list())
   el <- as_tibble(n2)[["edge_list"]]
 
-  elig <- lapply(igraph::get.adjedgelist(net), as.integer)
+  elig <- lapply(igraph::as_adj_edge_list(net), as.integer)
 
   expect_equal(el, elig)
 
