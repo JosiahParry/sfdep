@@ -27,15 +27,15 @@ Given a tidygraph object, create a list column of edge data for each node in the
 \itemize{
 \item \code{node_get_nbs()}: creates a neighbor list in the nodes context based on the adjacency list. This returns a \code{nb} class object with the \emph{neighboring nodes}.
 \itemize{
-\item Uses \code{igraph::get.adjlist()}
+\item Uses \code{igraph::as_adj_list()}
 }
 \item \code{node_get_edge_list()}: creates an edge list. The edge list contains the row index of the edge relationships in the edge context for each node.
 \itemize{
-\item Uses \code{igraph::get.adjedgelist()}.
+\item Uses \code{igraph::as_adj_edge_list()}.
 }
 \item \code{node_get_edge_col()}: creates a list column containing edge attributes as a list column in the node context (much like \code{find_xj()}).
 \itemize{
-\item Uses \code{igraph::get.edge.attribute()}
+\item Uses \code{igraph::edge_attr()}
 }
 }
 }

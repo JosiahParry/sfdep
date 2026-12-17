@@ -6,11 +6,11 @@
 #' @details
 #'
 #' - `node_get_nbs()`: creates a neighbor list in the nodes context based on the adjacency list. This returns a `nb` class object with the _neighboring nodes_.
-#'   - Uses `igraph::get.adjlist()`
+#'   - Uses `igraph::as_adj_list()`
 #' - `node_get_edge_list()`: creates an edge list. The edge list contains the row index of the edge relationships in the edge context for each node.
-#'   - Uses `igraph::get.adjedgelist()`.
+#'   - Uses `igraph::as_adj_edge_list()`.
 #' - `node_get_edge_col()`: creates a list column containing edge attributes as a list column in the node context (much like `find_xj()`).
-#'   - Uses `igraph::get.edge.attribute()`
+#'   - Uses `igraph::edge_attr()`
 #'
 #' @returns
 #'
@@ -35,7 +35,7 @@
 #' @export
 node_get_nbs <- function() {
   check_pkg_suggests(c("igraph", "tidygraph"))
-  nb <- lapply(igraph::get.adjlist(tidygraph::.G()), function(x) {
+  nb <- lapply(igraph::as_adj_list(tidygraph::.G()), function(x) {
     unique(as.integer(x))
   })
   nb[which(lengths(nb) == 0)] <- 0L
@@ -49,7 +49,7 @@ node_get_nbs <- function() {
 #' @export
 node_get_edge_list <- function() {
   check_pkg_suggests(c("igraph", "tidygraph"))
-  lapply(igraph::get.adjedgelist(tidygraph::.G()), as.integer)
+  lapply(igraph::as_adj_edge_list(tidygraph::.G()), as.integer)
 }
 
 #' @rdname node_get_nbs
@@ -61,6 +61,6 @@ node_get_edge_col <- function(edges, .var) {
   check_pkg_suggests(c("igraph", "tidygraph"))
   lapply(
     edges,
-    function(e) igraph::get.edge.attribute(tidygraph::.G(), .var, e)
+    function(e) igraph::edge_attr(tidygraph::.G(), .var, e)
   )
 }

@@ -183,11 +183,11 @@ lisa %>%
 ## Other topics:
 
 -   [Emerging Hot Spot
-    Analysis](https://sfdep.josiahparry.com/articles/understanding-emerging-hotspots.html#using-emerging_hotspot_analysis)
+    Analysis](https://josiahparry.github.io/sfdep/articles/understanding-emerging-hotspots.html#using-emerging_hotspot_analysis)
 -   [Spatio-Temporal
-    Data](https://sfdep.josiahparry.com/articles/spacetime-s3.html)
+    Data](https://josiahparry.github.io/sfdep/articles/spacetime-s3.html)
 -   [`{sfnetworks}`
-    integration](https://sfdep.josiahparry.com/reference/index.html#networks)
+    integration](https://josiahparry.github.io/sfdep/reference/index.html#networks)
 
 <!-- ## Neighbor apply function -->
 <!-- In the case that you want to create custom local level metrics, you can do so with the function `st_nb_apply()`. This provides a purrr like interface to do calculation on an observation $x_{i}$ using it's neighbors, $x_{ij}$, and their respective weights $w_{ij}$. In the formula syntax utilize `.xij`, `.nb` and `.wt` for these values respectively. We can specify the type of output with the suffix argument. By default this will be `"dbl"`. These can be any purrr sufix. To get the default list output use `"list"`.  -->

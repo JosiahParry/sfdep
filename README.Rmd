@@ -134,9 +134,9 @@ lisa %>%
 
 ## Other topics: 
 
-* [Emerging Hot Spot Analysis](https://sfdep.josiahparry.com/articles/understanding-emerging-hotspots.html#using-emerging_hotspot_analysis)
-* [Spatio-Temporal Data](https://sfdep.josiahparry.com/articles/spacetime-s3.html)
-* [`{sfnetworks}` integration](https://sfdep.josiahparry.com/reference/index.html#networks)
+* [Emerging Hot Spot Analysis](https://josiahparry.github.io/sfdep/articles/understanding-emerging-hotspots.html#using-emerging_hotspot_analysis)
+* [Spatio-Temporal Data](https://josiahparry.github.io/sfdep/articles/spacetime-s3.html)
+* [`{sfnetworks}` integration](https://josiahparry.github.io/sfdep/reference/index.html#networks)
 
 <!-- ## Neighbor apply function -->
 
