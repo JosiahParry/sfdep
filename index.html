@@ -90,7 +90,7 @@
 <p>The most fundamental usage is to find contiguous neighbors from a polygon. This is done with <code><a href="reference/st_contiguity.html">st_contiguity()</a></code> which, by default creates queen weights. If rook weights are desired, set <code>queen = FALSE</code>. Additional arguments can be passed to the underlying <code><a href="https://r-spatial.github.io/spdep/reference/poly2nb.html" class="external-link">spdep::poly2nb()</a></code> via <code>...</code>. <code><a href="reference/st_contiguity.html">st_contiguity()</a></code> creates an object of class <code>nb</code> as used by <code>spdep</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-spatial.github.io/sf/" class="external-link">sf</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sfdep.josiahparry.com" class="external-link">sfdep</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/josiahparry/sfdep" class="external-link">sfdep</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># grab geometry</span></span>
@@ -195,9 +195,9 @@
 <h2 id="other-topics">Other topics:<a class="anchor" aria-label="anchor" href="#other-topics"></a>
 </h2>
 <ul>
-<li><a href="https://sfdep.josiahparry.com/articles/understanding-emerging-hotspots.html#using-emerging_hotspot_analysis" class="external-link">Emerging Hot Spot Analysis</a></li>
-<li><a href="https://sfdep.josiahparry.com/articles/spacetime-s3.html" class="external-link">Spatio-Temporal Data</a></li>
-<li><a href="https://sfdep.josiahparry.com/reference/index.html#networks" class="external-link"><code>{sfnetworks}</code> integration</a></li>
+<li><a href="https://josiahparry.github.io/sfdep/articles/understanding-emerging-hotspots.html#using-emerging_hotspot_analysis">Emerging Hot Spot Analysis</a></li>
+<li><a href="https://josiahparry.github.io/sfdep/articles/spacetime-s3.html">Spatio-Temporal Data</a></li>
+<li><a href="https://josiahparry.github.io/sfdep/reference/index.html#networks"><code>{sfnetworks}</code> integration</a></li>
 </ul>
 <!-- ## Neighbor apply function --><!-- In the case that you want to create custom local level metrics, you can do so with the function `st_nb_apply()`. This provides a purrr like interface to do calculation on an observation $x_{i}$ using it's neighbors, $x_{ij}$, and their respective weights $w_{ij}$. In the formula syntax utilize `.xij`, `.nb` and `.wt` for these values respectively. We can specify the type of output with the suffix argument. By default this will be `"dbl"`. These can be any purrr sufix. To get the default list output use `"list"`.  --><!-- For example  --><!-- ```{r} --><!-- g %>%  --><!--   transmute(x = st_nb_apply(crime_pers, nb, wt,  --><!--                             .f = function(.xij, .wt, ...) sum((.xij - crime_pers)^2) / (length(.wt) + 1), suffix = "dbl")) --><!-- ``` -->
 </div>

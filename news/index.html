@@ -47,6 +47,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="sfdep-development-version">sfdep (development version)<a class="anchor" aria-label="anchor" href="#sfdep-development-version"></a></h2>
 <ul><li>Fixes bug with cli and closes <a href="https://github.com/josiahparry/sfdep/issues/49" class="external-link">#49</a></li>
+<li>Replace deprecated igraph functions (<code>get.adjlist()</code>, <code>get.adjedgelist()</code>, <code>get.edge.attribute()</code>) in <code>node_get_*()</code> with <code>as_adj_list()</code>, <code>as_adj_edge_list()</code>, and <code>edge_attr()</code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.4" id="sfdep-024">sfdep 0.2.4<a class="anchor" aria-label="anchor" href="#sfdep-024"></a></h2><p class="text-muted">CRAN release: 2024-02-20</p>
@@ -126,9 +127,9 @@
 <li>
 <code><a href="../reference/emerging_hotspot_analysis.html">emerging_hotspot_analysis()</a></code> implements emerging hotspot analysis with spacetime objects</li>
 <li>a new <code>spacetime</code> class for linking spatio-temporal data and geometry
-<ul><li>see the <a href="https://sfdep.josiahparry.com/articles/spacetime-s3.html" class="external-link">spacetime vignette</a>.</li>
+<ul><li>see the <a href="https://josiahparry.github.io/sfdep/articles/spacetime-s3.html">spacetime vignette</a>.</li>
 </ul></li>
-<li>Implemented colocation quotient (CLQ) measures See the <a href="https://sfdep.josiahparry.com/articles/colocation-analysis.html" class="external-link">colocation vignette</a>:
+<li>Implemented colocation quotient (CLQ) measures See the <a href="https://josiahparry.github.io/sfdep/articles/colocation-analysis.html">colocation vignette</a>:
 <ul><li>
 <code><a href="../reference/global_colocation.html">global_colocation()</a></code> for global colocation of one categorical variable</li>
 <li>

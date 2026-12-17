@@ -34,21 +34,21 @@ A list column
   *neighboring nodes*.
 
   - Uses
-    [`igraph::get.adjlist()`](https://r.igraph.org/reference/get.adjlist.html)
+    [`igraph::as_adj_list()`](https://r.igraph.org/reference/as_adj_list.html)
 
 - `node_get_edge_list()`: creates an edge list. The edge list contains
   the row index of the edge relationships in the edge context for each
   node.
 
   - Uses
-    [`igraph::get.adjedgelist()`](https://r.igraph.org/reference/get.adjedgelist.html).
+    [`igraph::as_adj_edge_list()`](https://r.igraph.org/reference/as_adj_list.html).
 
 - `node_get_edge_col()`: creates a list column containing edge
   attributes as a list column in the node context (much like
   [`find_xj()`](https://josiahparry.github.io/sfdep/reference/find_xj.md)).
 
   - Uses
-    [`igraph::get.edge.attribute()`](https://r.igraph.org/reference/get.edge.attribute.html)
+    [`igraph::edge_attr()`](https://r.igraph.org/reference/edge_attr.html)
 
 ## Examples
 
