@@ -21,7 +21,7 @@ consecutive_hotspot <- function(gs, sigs, n, ...) {
 }
 
 intensifying_hotspot <- function(gs, sigs, n, tau, tau_p, threshold, ...) {
-  (sum(sigs) / n >= 0.9) && (sigs[n]) && (tau > 0) && (tau_p < threshold)
+  (sum(sigs & gs > 0) / n >= 0.9) && (sigs[n]) && (tau > 0) && (tau_p < threshold)
 }
 
 persistent_hotspot <- function(gs, sigs, tau_p, threshold, n, ...) {
