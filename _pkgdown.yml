@@ -78,6 +78,10 @@ reference:
   - starts_with("global")
   - pairwise_colocation
   - spatial_gini
+- title: Spatial Regression Diagnostics
+  contents:
+  - spatial_tests
+  - select_spatial_model
 - title: Spacetime
   contents:
   - spacetime
