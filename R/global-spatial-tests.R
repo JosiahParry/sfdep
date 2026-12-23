@@ -21,7 +21,9 @@
 #' - `LM-SARMA`: both spatial error and spatial lag
 #'
 #' The robust tests should only be considered when both `LM-Error` and `LM-Lag`
-#' are significant.
+#' are significant. See
+#' [Anselin (2005, pp. 196-198)](https://geodacenter.github.io/docs/geodaworkbook.pdf)
+#' for a worked example of how to interpret the tests.
 #'
 #' The LM tests expect row standardized weights, which is the default in
 #' [st_weights()]. Other styles cause a warning. Observations that `lm()` drops
@@ -37,6 +39,10 @@
 #'   If there are such zones and this is not `TRUE`, the results are `NA`.
 #'
 #' @references
+#' Anselin, L. (2005). *Exploring Spatial Data with GeoDa: A Workbook*, pp.
+#' 196-198. Center for Spatially Integrated Social Science.
+#' <https://geodacenter.github.io/docs/geodaworkbook.pdf>
+#'
 #' Anselin, L., Bera, A. K., Florax, R. and Yoon, M. J. (1996). Simple diagnostic
 #' tests for spatial dependence. *Regional Science and Urban Economics*, 26(1),
 #' 77-104. \doi{10.1016/0166-0462(95)02111-6}

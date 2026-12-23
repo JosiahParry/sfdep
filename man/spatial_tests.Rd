@@ -53,7 +53,9 @@ spatial error
 }
 
 The robust tests should only be considered when both \code{LM-Error} and \code{LM-Lag}
-are significant.
+are significant. See
+\href{https://geodacenter.github.io/docs/geodaworkbook.pdf}{Anselin (2005, pp. 196-198)}
+for a worked example of how to interpret the tests.
 
 The LM tests expect row standardized weights, which is the default in
 \code{\link[=st_weights]{st_weights()}}. Other styles cause a warning. Observations that \code{lm()} drops
@@ -66,6 +68,10 @@ fit <- lm(crime_pers ~ literacy + wealth, data = guerry_nb)
 spatial_tests(fit, nb, wt)
 }
 \references{
+Anselin, L. (2005). \emph{Exploring Spatial Data with GeoDa: A Workbook}, pp.
+196-198. Center for Spatially Integrated Social Science.
+\url{https://geodacenter.github.io/docs/geodaworkbook.pdf}
+
 Anselin, L., Bera, A. K., Florax, R. and Yoon, M. J. (1996). Simple diagnostic
 tests for spatial dependence. \emph{Regional Science and Urban Economics}, 26(1),
 77-104. \doi{10.1016/0166-0462(95)02111-6}
