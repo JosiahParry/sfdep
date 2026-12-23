@@ -2,6 +2,8 @@
 
 ## sfdep (development version)
 
+- Adds a hex sticker
+  ([\#62](https://github.com/josiahparry/sfdep/issues/62))
 - Fixes bug with cli and closes
   [\#49](https://github.com/josiahparry/sfdep/issues/49)
 - Replace deprecated igraph functions (`get.adjlist()`,
