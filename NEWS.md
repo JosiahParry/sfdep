@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- `classify_hotspot()` no longer classifies a weakening cold spot as an "intensifying hotspot": that rule now counts only significant hot spots, as the other trend rules do (#63).
 - Adds a hex sticker (#62)
 - Fixes bug with cli and closes #49
 - Replace deprecated igraph functions (`get.adjlist()`, `get.adjedgelist()`, `get.edge.attribute()`) in `node_get_*()` with `as_adj_list()`, `as_adj_edge_list()`, and `edge_attr()`.
