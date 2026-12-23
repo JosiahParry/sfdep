@@ -38,7 +38,7 @@ a \code{data.frame} with columns:
 Calculate the local Gi* statistic.
 }
 \examples{
-nb <- st_contiguity(guerry)
+nb <- include_self(st_contiguity(guerry))
 wt <- st_weights(nb)
 x <- guerry$crime_pers
 
