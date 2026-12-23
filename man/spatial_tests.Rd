@@ -77,6 +77,7 @@ tests for spatial dependence. \emph{Regional Science and Urban Economics}, 26(1)
 77-104. \doi{10.1016/0166-0462(95)02111-6}
 }
 \seealso{
-\code{\link[=global_moran_test]{global_moran_test()}} to test a single variable rather than the
-residuals of a model.
+\code{\link[=select_spatial_model]{select_spatial_model()}} to choose a model from the results.
+\code{\link[=global_moran_test]{global_moran_test()}} to test a single variable rather than the residuals of
+a model.
 }
