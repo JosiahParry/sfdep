@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- `spatial_tests()` is a new function that tests the residuals of a linear model for spatial dependence. It returns Moran's I and the five Lagrange multiplier tests in one data frame. It needs spdep 1.3-3 or later.
 - Fixes bug with cli and closes #49
 - Replace deprecated igraph functions (`get.adjlist()`, `get.adjedgelist()`, `get.edge.attribute()`) in `node_get_*()` with `as_adj_list()`, `as_adj_edge_list()`, and `edge_attr()`.
 
