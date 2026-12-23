@@ -47,8 +47,9 @@
 #' tests for spatial dependence. *Regional Science and Urban Economics*, 26(1),
 #' 77-104. \doi{10.1016/0166-0462(95)02111-6}
 #'
-#' @seealso [global_moran_test()] to test a single variable rather than the
-#'   residuals of a model.
+#' @seealso [select_spatial_model()] to choose a model from the results.
+#'   [global_moran_test()] to test a single variable rather than the residuals of
+#'   a model.
 #' @export
 #' @examples
 #' nb <- guerry_nb$nb
