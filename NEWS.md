@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)
 - Fixes bug with cli and closes #49
 - Replace deprecated igraph functions (`get.adjlist()`, `get.adjedgelist()`, `get.edge.attribute()`) in `node_get_*()` with `as_adj_list()`, `as_adj_edge_list()`, and `edge_attr()`.

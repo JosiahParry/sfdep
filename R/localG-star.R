@@ -5,7 +5,7 @@
 #' @inheritParams local_g
 #' @export
 #' @examples
-#' nb <- st_contiguity(guerry)
+#' nb <- include_self(st_contiguity(guerry))
 #' wt <- st_weights(nb)
 #' x <- guerry$crime_pers
 #'
@@ -24,9 +24,13 @@
 #' - `skewness`: sample skewness
 #' - `kurtosis`: sample kurtosis
 local_gstar <- function(x, nb, wt, alternative = "two.sided", ...) {
-  if (is.null(attr(nb, "self.included"))) {
-    nb <- spdep::include.self(nb)
-    wt <- st_weights(nb)
+  if (!isTRUE(attr(nb, "self.included"))) {
+    cli::cli_abort(
+      c(
+        "{.code self.included} is missing or not {.code TRUE} in {.arg nb}.",
+        "i" = "Include self with {.code include_self(nb)} and then calculate weights."
+      )
+    )
   }
   suppressMessages({
     local_g(x, nb, wt, alternative = alternative, ...)
@@ -44,9 +48,13 @@ local_gstar_perm <- function(
   alternative = "two.sided",
   ...
 ) {
-  if (is.null(attr(nb, "self.included"))) {
-    nb <- spdep::include.self(nb)
-    wt <- st_weights(nb)
+  if (!isTRUE(attr(nb, "self.included"))) {
+    cli::cli_abort(
+      c(
+        "{.code self.included} is missing or not {.code TRUE} in {.arg nb}.",
+        "i" = "Include self with {.code include_self(nb)} and then calculate weights."
+      )
+    )
   }
 
   suppressMessages({
