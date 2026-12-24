@@ -24,7 +24,14 @@
 #' - `skewness`: sample skewness
 #' - `kurtosis`: sample kurtosis
 local_gstar <- function(x, nb, wt, alternative = "two.sided", ...) {
-  check_self_included(nb)
+  if (!isTRUE(attr(nb, "self.included"))) {
+    cli::cli_abort(
+      c(
+        "{.code self.included} is missing or not {.code TRUE} in {.arg nb}.",
+        "i" = "Include self with {.code include_self(nb)} and then calculate weights."
+      )
+    )
+  }
   suppressMessages({
     local_g(x, nb, wt, alternative = alternative, ...)
   })
@@ -41,7 +48,14 @@ local_gstar_perm <- function(
   alternative = "two.sided",
   ...
 ) {
-  check_self_included(nb)
+  if (!isTRUE(attr(nb, "self.included"))) {
+    cli::cli_abort(
+      c(
+        "{.code self.included} is missing or not {.code TRUE} in {.arg nb}.",
+        "i" = "Include self with {.code include_self(nb)} and then calculate weights."
+      )
+    )
+  }
 
   suppressMessages({
     res <- local_g_perm(x, nb, wt, nsim = nsim, alternative = alternative, ...)
@@ -50,16 +64,4 @@ local_gstar_perm <- function(
   colnames(res)[1] <- "gi_star"
 
   res
-}
-
-check_self_included <- function(nb, call = rlang::caller_env()) {
-  if (!isTRUE(attr(nb, "self.included"))) {
-    cli::cli_abort(
-      c(
-        "{.code self.included} is missing or not {.code TRUE} in {.arg nb}.",
-        "i" = "Include self with {.code include_self(nb)} and then calculate weights."
-      ),
-      call = call
-    )
-  }
 }

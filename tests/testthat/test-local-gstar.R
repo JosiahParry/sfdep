@@ -1,12 +1,12 @@
 test_that("local_gstar and local_gstar_perm error when self.included is missing or FALSE", {
   x <- guerry$crime_pers
-  nb_missing <- st_contiguity(guerry)
-  wt <- st_weights(nb_missing)
+  nb_no_focal <- st_contiguity(guerry)
+  wt <- st_weights(nb_no_focal)
 
-  nb_false <- nb_missing
+  nb_false <- nb_no_focal
   attr(nb_false, "self.included") <- FALSE
 
-  for (nb in list(nb_missing, nb_false)) {
+  for (nb in list(nb_no_focal, nb_false)) {
     expect_error(local_gstar(x, nb, wt), regexp = "self\\.included")
     expect_error(local_gstar(x, nb, wt), regexp = "include_self\\(nb\\)")
     expect_error(
