@@ -23,7 +23,8 @@
 #' @export
 nb_union <- function(x, y) {
   res <- mapply(union, x, y, SIMPLIFY = FALSE)
-  res <- lapply(res, sort)
+  # 0 marks an observation without neighbors
+  res <- lapply(res, function(.x) sort(.x[.x != 0]))
   res <- fill_missing_nb(res)
   class_modify(res, "nb")
 }
