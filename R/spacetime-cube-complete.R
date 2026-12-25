@@ -75,7 +75,14 @@ complete_spacetime_cube <- function(x, ...) {
   .data_class <- setdiff(class(x), "spacetime")
 
   res <- merge(complete_spts, x, by = names(complete_spts), all.x = TRUE)
-  class(res) <- .data_class
+  if (inherits(x, c("grouped_df", "rowwise_df"))) {
+    # merge() drops the `groups` attribute, so it has to be rebuilt
+    template <- x
+    class(template) <- .data_class
+    res <- dplyr::dplyr_reconstruct(res, template)
+  } else {
+    class(res) <- .data_class
+  }
 
   new_spacetime(res, attr(x, "geometry"), .loc_col, .time_col)
 }
