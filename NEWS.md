@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- `std_distance()`, `std_dev_ellipse()`, `center_median()` and `euclidean_median()` now use points on the surface of polygons, as documented.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)
