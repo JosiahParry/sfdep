@@ -267,6 +267,7 @@ global_jc_perm <- function(
     listw,
     nsim = nsim,
     zero.policy = allow_zero,
+    alternative = alternative,
     ...
   )
   class_modify(res)
