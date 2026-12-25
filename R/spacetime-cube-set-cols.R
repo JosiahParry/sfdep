@@ -81,8 +81,7 @@ set_col <- function(x, .from_geo, .to_data = .from_geo) {
   .loc_col <- attr(x, "loc_col")
   .time_col <- attr(x, "time_col")
   geo_locs <- attr(x, "geometry")[[.loc_col]]
-  region_index <- stats::setNames(seq_along(geo_locs), geo_locs)
-  data_loc_id <- region_index[x[[.loc_col]]]
+  data_loc_id <- match(x[[.loc_col]], geo_locs)
 
   # reorder x appropriately by regions and time
   # order by time then data loc id
@@ -124,8 +123,7 @@ set_wts <- function(x, .wt_col = "wt") {
   .loc_col <- attr(x, "loc_col")
   .time_col <- attr(x, "time_col")
   geo_locs <- attr(x, "geometry")[[.loc_col]]
-  region_index <- stats::setNames(seq_along(geo_locs), geo_locs)
-  data_loc_id <- region_index[x[[.loc_col]]]
+  data_loc_id <- match(x[[.loc_col]], geo_locs)
 
   # reorder x appropriately by regions and time
   # order by time then data loc id
@@ -168,8 +166,7 @@ set_nbs <- function(x, .nb_col = "nb") {
   .loc_col <- attr(x, "loc_col")
   .time_col <- attr(x, "time_col")
   geo_locs <- attr(x, "geometry")[[.loc_col]]
-  region_index <- stats::setNames(seq_along(geo_locs), geo_locs)
-  data_loc_id <- region_index[x[[.loc_col]]]
+  data_loc_id <- match(x[[.loc_col]], geo_locs)
 
   # reorder x appropriately by regions and time
   x <- x[order(x[[.time_col]], data_loc_id), ]
@@ -212,8 +209,7 @@ spt_order <- function(x) {
   .loc_col <- attr(x, "loc_col")
   .time_col <- attr(x, "time_col")
   geo_locs <- attr(x, "geometry")[[.loc_col]]
-  region_index <- stats::setNames(seq_along(geo_locs), geo_locs)
-  data_loc_id <- region_index[x[[.loc_col]]]
+  data_loc_id <- match(x[[.loc_col]], geo_locs)
 
   # reorder x appropriately by regions and time
   # order by time then data loc id

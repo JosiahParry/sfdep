@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- `set_nbs()`, `set_wts()`, `set_col()` and `spt_order()` now match numeric and factor location IDs by value, not by position.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)
