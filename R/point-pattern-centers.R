@@ -53,6 +53,7 @@ center_mean <- function(geometry, weights = NULL) {
 #' @rdname center_mean
 #' @export
 center_median <- function(geometry) {
+  geometry <- check_polygon(geometry)
   crs <- sf::st_crs(geometry)
   coords <- sf::st_coordinates(geometry)
   res <- apply(coords, 2, stats::median)
@@ -66,6 +67,7 @@ center_median <- function(geometry) {
 euclidean_median <- function(geometry, tolerance = 1e-09) {
   check_pkg_suggests("pracma")
 
+  geometry <- check_polygon(geometry)
   crs <- sf::st_crs(geometry)
   coords <- sf::st_coordinates(geometry)
   res <- pracma::geo_median(coords)

@@ -23,7 +23,7 @@
 #' @returns
 #' A numeric scalar.
 std_distance <- function(geometry) {
-  geometry <- sf::st_geometry(geometry)
+  geometry <- check_polygon(sf::st_geometry(geometry))
   cent <- center_mean(geometry)
   cent_xy <- sf::st_coordinates(cent)
   xy <- sf::st_coordinates(geometry)
