@@ -31,3 +31,23 @@ remove_self <- function(nb) {
 
   return(nb)
 }
+
+# Copying an `nb` column, as `set_nbs()` or a grouped `mutate()` does, drops the
+# attribute `self.included`. In that case look at the neighbors themselves.
+check_self_included <- function(nb, call = rlang::caller_env()) {
+  included <- attr(nb, "self.included")
+  if (is.null(included)) {
+    included <- all(mapply(`%in%`, seq_along(nb), nb))
+  }
+  if (!isTRUE(included)) {
+    cli::cli_abort(
+      c(
+        "{.code self.included} is missing or not {.code TRUE} in {.arg nb}.",
+        "i" = "Include self with {.code include_self(nb)} and then calculate weights."
+      ),
+      call = call
+    )
+  }
+  attr(nb, "self.included") <- TRUE
+  nb
+}
