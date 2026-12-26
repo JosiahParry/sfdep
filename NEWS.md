@@ -1,7 +1,7 @@
 # sfdep (development version)
 
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
-- **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
+- **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `nb` does not include self instead of silently adding self and recalculating weights (#16). Neighbors copied with `set_nbs()` have no `self.included` attribute and are checked by their content.
 - Adds a hex sticker (#62)
 - Fixes bug with cli and closes #49
 - Replace deprecated igraph functions (`get.adjlist()`, `get.adjedgelist()`, `get.edge.attribute()`) in `node_get_*()` with `as_adj_list()`, `as_adj_edge_list()`, and `edge_attr()`.

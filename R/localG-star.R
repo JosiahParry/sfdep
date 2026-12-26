@@ -24,14 +24,7 @@
 #' - `skewness`: sample skewness
 #' - `kurtosis`: sample kurtosis
 local_gstar <- function(x, nb, wt, alternative = "two.sided", ...) {
-  if (!isTRUE(attr(nb, "self.included"))) {
-    cli::cli_abort(
-      c(
-        "{.code self.included} is missing or not {.code TRUE} in {.arg nb}.",
-        "i" = "Include self with {.code include_self(nb)} and then calculate weights."
-      )
-    )
-  }
+  nb <- check_self_included(nb)
   suppressMessages({
     local_g(x, nb, wt, alternative = alternative, ...)
   })
@@ -48,14 +41,7 @@ local_gstar_perm <- function(
   alternative = "two.sided",
   ...
 ) {
-  if (!isTRUE(attr(nb, "self.included"))) {
-    cli::cli_abort(
-      c(
-        "{.code self.included} is missing or not {.code TRUE} in {.arg nb}.",
-        "i" = "Include self with {.code include_self(nb)} and then calculate weights."
-      )
-    )
-  }
+  nb <- check_self_included(nb)
 
   suppressMessages({
     res <- local_g_perm(x, nb, wt, nsim = nsim, alternative = alternative, ...)
