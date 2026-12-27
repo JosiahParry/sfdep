@@ -22,7 +22,7 @@
 #'
 #' A test is significant when its p-value is less than `alpha`.
 #'
-#' The last two rows need care. When both robust tests are significant, try other
+When both robust tests are significant, try other
 #' weights and revisit the variables in the model before relying on the
 #' recommendation. When neither is significant, the likely problem is the
 #' non-spatial part of the model, which should be fixed before fitting a spatial
