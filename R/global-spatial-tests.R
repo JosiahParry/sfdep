@@ -1,7 +1,7 @@
 #' Spatial Dependence Tests for a Linear Model
 #'
 #' Tests the residuals of an ordinary least squares regression for spatial
-#' dependence. Computes Moran's I and the five Lagrange multiplier (LM) tests,
+#' dependence. Computes Moran's I and Lagrange multiplier (LM) tests,
 #' also known as Rao's score tests, and returns them together in one data frame.
 #'
 #' @details
@@ -66,7 +66,7 @@
 #' - `df`: degrees of freedom, `NA` for Moran's I
 #' - `p.value`: the p-value of the test
 #' - `spdep_name`: the name that spdep uses for the LM test, `NA` for Moran's I
-spatial_tests <- function(fit, nb, wt, allow_zero = NULL) {
+spat_reg_tests <- function(fit, nb, wt, allow_zero = NULL) {
   if (!inherits(fit, "lm") || inherits(fit, c("glm", "mlm"))) {
     cli::cli_abort(
       "{.arg fit} must be a linear model fit with {.fn lm}, not an object of class {.cls {class(fit)}}."
