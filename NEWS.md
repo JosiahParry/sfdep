@@ -1,8 +1,7 @@
 # sfdep (development version)
 
-- `complete_spacetime_cube()` no longer breaks grouped data (#40).
-- **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
-- Adds a hex sticker (#62)
+- `spatial_tests()` is a new function that tests the residuals of a linear model for spatial dependence. It returns Moran's I and the five Lagrange multiplier tests in one data frame. It needs spdep 1.3-3 or later.
+- `select_spatial_model()` is a new function that applies the decision rule from Anselin (2005) to the results of `spatial_tests()`. It recommends an OLS, spatial error or spatial lag model, or respecifying the model.
 - Fixes bug with cli and closes #49
 - Replace deprecated igraph functions (`get.adjlist()`, `get.adjedgelist()`, `get.edge.attribute()`) in `node_get_*()` with `as_adj_list()`, `as_adj_edge_list()`, and `edge_attr()`.
 
