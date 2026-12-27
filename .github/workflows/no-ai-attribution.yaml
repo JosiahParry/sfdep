@@ -1,0 +1,56 @@
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+name: no-ai-attribution
+
+permissions: read-all
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail on AI authors, committers or trailers
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          ai='claude|anthropic|openai|chatgpt|gpt-[0-9]|codex|copilot|gemini|cursor|devin|aider|windsurf|codeium|tabnine|amazon ?q|jules'
+
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$PR_BASE..$PR_HEAD"
+          elif [ "$PUSH_BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            range="$PUSH_AFTER"
+          else
+            range="$PUSH_BEFORE..$PUSH_AFTER"
+          fi
+
+          bad=0
+          for sha in $(git rev-list "$range"); do
+            ident=$(git log -1 --format='%an <%ae>%n%cn <%ce>' "$sha")
+            trailers=$(git log -1 --format='%(trailers:unfold)' "$sha")
+            footer=$(git log -1 --format='%B' "$sha" \
+              | grep -iE "(generated|made|written|created) (with|by|using) .*($ai)" || true)
+
+            hits=$(printf '%s\n%s\n%s\n' "$ident" "$trailers" "$footer" | grep -iE "$ai" || true)
+            if [ -n "$hits" ]; then
+              echo "::error::AI attribution in commit $sha ($(git log -1 --format=%s "$sha"))"
+              printf '%s\n' "$hits" | sed 's/^/    /'
+              bad=1
+            fi
+          done
+
+          if [ "$bad" -ne 0 ]; then
+            echo "Remove the AI author, committer or trailer and force-push the branch."
+            exit 1
+          fi
+          echo "No AI attribution found."

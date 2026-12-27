@@ -1,6 +1,6 @@
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# sfdep
+# sfdep <a href="https://josiahparry.github.io/sfdep/"><img src="man/figures/logo.png" align="right" height="139" alt="sfdep website" /></a>
 
 <!-- badges: start -->
 
