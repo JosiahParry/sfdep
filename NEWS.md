@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- `spatial_tests()` is a new function that tests the residuals of a linear model for spatial dependence. It returns Moran's I and the five Lagrange multiplier tests in one data frame. It needs spdep 1.3-3 or later.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)
