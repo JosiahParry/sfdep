@@ -11,9 +11,9 @@
 #' @returns
 #' An sf object with three columns
 #'
-#' - `sx`: major axis radius in CRS units,
-#' - `sy`: minor axis radius in CRS units,
-#' - `theta`: degree rotation of the ellipse.
+#' - `sx`: minor semi-axis radius in CRS units (perpendicular to `theta`),
+#' - `sy`: major semi-axis radius in CRS units (oriented along `theta`),
+#' - `theta`: rotation angle of the major axis (`sy`) in degrees, measured clockwise from north (the positive y-axis), following Ebdon (1985) and `aspace`. Because [ellipse()] and [st_ellipse()] rotate counterclockwise in degrees, pass `-theta` to plot the output of `std_dev_ellipse()`.
 #'
 #' sf object's geometry is the center mean point.
 #' @examples

@@ -12,9 +12,9 @@ std_dev_ellipse(geometry)
 \value{
 An sf object with three columns
 \itemize{
-\item \code{sx}: major axis radius in CRS units,
-\item \code{sy}: minor axis radius in CRS units,
-\item \code{theta}: degree rotation of the ellipse.
+\item \code{sx}: minor semi-axis radius in CRS units (perpendicular to \code{theta}),
+\item \code{sy}: major semi-axis radius in CRS units (oriented along \code{theta}),
+\item \code{theta}: rotation angle of the major axis (\code{sy}) in degrees, measured clockwise from north (the positive y-axis), following Ebdon (1985) and \code{aspace}. Because \code{\link[=ellipse]{ellipse()}} and \code{\link[=st_ellipse]{st_ellipse()}} rotate counterclockwise in degrees, pass \code{-theta} to plot the output of \code{std_dev_ellipse()}.
 }
 
 sf object's geometry is the center mean point.

@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- Documented rotation units and sign conventions for `ellipse()`, `st_ellipse()`, and `std_dev_ellipse()`, corrected swapped `sx`/`sy` descriptions in `std_dev_ellipse()`, and negated `theta` in the Version 0.2.0 article example (#56).
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)
