@@ -1,0 +1,154 @@
+---
+title: "Spatial ANOVA"
+subtitle: Comparing groups when observations are spatially autocorrelated
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4
+)
+```
+
+An analysis of variance (ANOVA) tests whether the mean of a numeric variable differs between groups. The F test assumes that the observations are independent. Spatial data usually violates this assumption because nearby observations are similar.
+
+The violation is most severe when the groups are regions. Each region then contains observations that are close to each other. Their similarity alone creates differences between the means of the regions. The F test treats these differences as evidence for a regional effect.
+
+`spatial_anova()` accounts for the spatial autocorrelation. The approach follows Griffith (1978) and combines the ANOVA with a spatial autoregressive model.
+
+## Example
+
+Did literacy differ between the five regions of France in 1830? The variable `literacy` is the percentage of military conscripts who can read and write.
+
+```{r setup, message = FALSE}
+library(sfdep)
+library(dplyr)
+library(ggplot2)
+
+ggplot(guerry_nb, aes(fill = literacy)) +
+  geom_sf(color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c() +
+  theme_void()
+
+guerry_nb |> 
+  sf::st_drop_geometry() |> 
+  summarise(n = n(), mean = mean(literacy), sd = sd(literacy), .by = region)
+```
+
+The north and the east have the highest literacy. The map also shows that literacy changes gradually over space.
+
+```{r}
+res <- spatial_anova(
+  x = guerry_nb$literacy,
+  group = guerry_nb$region,
+  nb = guerry_nb$nb,
+  wt = guerry_nb$wt
+)
+
+res
+```
+
+The result has three rows, which are read from top to bottom.
+
+1. **Classical ANOVA.** The F test is highly significant. The regions explain `r round(100 * res$estimate[1])`% of the variance.
+2. **Moran's I of the residuals.** The residuals are spatially autocorrelated (I = `r round(res$estimate[2], 2)`). The assumption of the F test is violated and its p-value can't be used.
+3. **Spatial ANOVA.** The likelihood ratio test compares a spatial error model with regions to a spatial error model without regions. The difference is not significant (p = `r round(res$p.value[3], 2)`).
+
+The data therefore does not show that the regions differ beyond what is expected from the spatial autocorrelation of literacy. It also does not show that the regions are equal. The spatial autoregressive parameter is `r round(res$estimate[3], 2)`, so the 85 departments contain much less information than 85 independent observations.
+
+## Why the F test fails
+
+A simulation shows the size of the problem. We create data without any difference between the regions. The only structure is spatial autocorrelation with a parameter of 0.7. We then count how often the F test is significant at the 5% level. A valid test is significant in 5% of the data sets.
+
+```{r}
+set.seed(1)
+n <- nrow(guerry_nb)
+W <- wt_as_matrix(guerry_nb$nb, guerry_nb$wt)
+
+# spatially autocorrelated data without an effect of the regions
+simulate <- function(rho) as.numeric(solve(diag(n) - rho * W, rnorm(n)))
+
+p_values <- replicate(
+  1000,
+  anova(lm(simulate(0.7) ~ guerry_nb$region))[["Pr(>F)"]][1]
+)
+mean(p_values < 0.05)
+```
+
+The F test is significant in most of the data sets, although there is no effect.
+
+The table shows the same rate for more settings and for the two models of `spatial_anova()`. Each value is based on 3,000 data sets. The code is available in [dev/spatial-anova-simulation.R](https://github.com/JosiahParry/sfdep/blob/main/dev/spatial-anova-simulation.R).
+
+| Spatial parameter | Groups | F test | Error model | Lag model |
+|------------------:|:-------|-------:|------------:|----------:|
+| 0   | regions   | 0.05 | 0.09 | 0.08 |
+| 0.4 | regions   | 0.29 | 0.10 | 0.10 |
+| 0.7 | regions   | 0.68 | 0.09 | 0.12 |
+| 0.9 | regions   | 0.91 | 0.08 | 0.16 |
+| 0.7 | scattered | 0.06 | 0.05 | 0.06 |
+
+Two conclusions follow. First, the F test is only a problem when groups are clustered in space. If the same groups are scattered at random, its error rate is close to 5%. Second, the likelihood ratio test is an approximation for large samples. With 85 observations in contiguous regions it is still significant slightly too often. P-values just below the threshold should be read with care.
+
+## Error model or lag model
+
+`model = "error"` is the default. It assumes that the spatial autocorrelation comes from influences that are not in the model. `model = "lag"` assumes that the value of an observation depends on the values of its neighbors, for example through imitation.
+
+```{r}
+spatial_anova(
+  guerry_nb$literacy, guerry_nb$region, guerry_nb$nb, guerry_nb$wt,
+  model = "lag"
+)
+```
+
+Here the conclusion depends on the model. The choice should follow from the process that is studied and should be made before the results are known. The error model is the safer choice in the simulation above, because its error rate does not increase with the spatial autocorrelation.
+
+## Pairwise comparisons
+
+The attribute `fit` contains the fitted spatial model. Its coefficients can be passed to the package multcomp for comparisons of all pairs of groups. The p-values are adjusted for the number of comparisons.
+
+We use the variable `crime_pers`, the population per crime against persons, for which the spatial ANOVA is significant. We divide it by 1000 because models with very large values can cause numerical problems.
+
+```{r}
+crime <- spatial_anova(
+  guerry_nb$crime_pers / 1000,
+  guerry_nb$region,
+  guerry_nb$nb,
+  guerry_nb$wt
+)
+crime
+
+fit <- attr(crime, "fit")
+
+# coefficients and covariance of the regions, without the spatial parameter
+b <- coef(fit)[-1]
+V <- vcov(fit)[names(b), names(b)]
+
+# one row for each pair of regions
+n_groups <- table(guerry_nb$region)
+pairs <- multcomp::contrMat(n_groups, type = "Tukey")
+
+# the first region is the reference and has no coefficient of its own
+pairs[, 1] <- 0
+colnames(pairs) <- names(b)
+
+summary(multcomp::glht(multcomp::parm(b, V), linfct = pairs))
+```
+
+These comparisons use a normal approximation. It is less accurate in small samples than the likelihood ratio test of all groups. Interpret single pairs only when the overall test is significant.
+
+## When to use something else
+
+- **The groups were created from the same variable**, for example with a clustering method. The groups differ by construction and no test is valid.
+- **The groups are not spatially clustered** and Moran's I of the residuals is not significant. A classical ANOVA is sufficient.
+- **There are additional covariates or several grouping variables.** Fit the models with and without the groups with `spatialreg::errorsarlm()` and compare them with `spatialreg::LR.Sarlm()`. This is what `spatial_anova()` does for a single grouping variable. Griffith (1992) describes the case of several factors.
+- **The variable is categorical.** Use join counts or colocation quotients.
+
+## References
+
+Griffith, D. A. (1978). A Spatially Adjusted ANOVA Model. *Geographical Analysis*, 10(3), 296-301. <https://doi.org/10.1111/j.1538-4632.1978.tb00661.x>
+
+Griffith, D. A. (1992). A spatially adjusted N-way ANOVA model. *Regional Science and Urban Economics*, 22(3), 347-369. <https://doi.org/10.1016/0166-0462(92)90034-X>
+
+Legendre, P., Oden, N. L., Sokal, R. R., Vaudor, A., & Kim, J. (1990). Approximate analysis of variance of spatially autocorrelated regional data. *Journal of Classification*, 7(1), 53-75. <https://doi.org/10.1007/BF01889703>

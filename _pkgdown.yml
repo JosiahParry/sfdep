@@ -45,6 +45,8 @@ navbar:
         href: articles/conditional-permutation.html
       - text: Emerging Hot Spot Analysis
         href: articles/understanding-emerging-hotspots.html
+      - text: Spatial ANOVA
+        href: articles/spatial-anova.html
 reference:
 - title: Neighbors
   contents:
@@ -78,6 +80,7 @@ reference:
   - starts_with("global")
   - pairwise_colocation
   - spatial_gini
+  - spatial_anova
 - title: Spacetime
   contents:
   - spacetime
