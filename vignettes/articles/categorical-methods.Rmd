@@ -1,0 +1,274 @@
+---
+title: "Choosing a method for categorical data"
+subtitle: Join counts, colocation quotients, and related methods
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4
+)
+```
+
+Moran's I and most other measures of spatial autocorrelation need a numeric variable. Categories such as land use, party, or type of crime need other methods. sfdep contains several of them. This guide shows which question each method answers.
+
+## Overview
+
+| Question | Data | Function |
+|:---------|:-----|:---------|
+| Are locations with a category close to each other? | one variable | `global_jc_test()`, `global_jc_perm()` |
+| Where are the clusters of a rare category? | one binary variable | `local_jc_uni()` |
+| Which pairs of categories are neighbors more or less often than expected? | one variable | `tally_jc()` |
+| How strong is the clustering of categories overall? | one variable | `global_colocation()` |
+| Is category A found near category B, and is B found near A? | one or two variables | `pairwise_colocation()` |
+| Where is a category surrounded by another category? | one or two variables | `local_colocation()` |
+| Where do two events occur together? | two binary variables | `local_jc_bv()` |
+| Does the mean of a numeric variable differ between categories? | one numeric and one categorical variable | `spatial_anova()`, see [Spatial ANOVA](spatial-anova.html) |
+| Where are neighbors in space also similar in several variables? | several numeric variables | `nb_match_test()` |
+| Which connected regions can be formed? | several numeric variables | `cluster_skater()`, see [Clustering with SKATER](regionalization.html) |
+
+The last two methods do not take categories as input. `nb_match_test()` avoids the need to create categories from numeric variables. `cluster_skater()` creates categories.
+
+Three properties help to choose between join counts and colocation quotients.
+
+- **Unit.** A join count is a number of neighboring pairs. A colocation quotient is a ratio of observed to expected and is 1 if there is no association. The quotient can be compared between data sets.
+- **Direction.** Join counts are symmetric. The number of joins between A and B is the same as between B and A. The colocation quotient has a direction. Schools can be close to houses while most houses are not close to a school.
+- **Data.** Join counts were developed for areas that share a border. Colocation quotients were developed for points and their nearest neighbors. Both can be calculated for any neighbor list.
+
+## Data
+
+We use two variables of the `guerry` data. The first is literacy, which we divide into three groups of similar size. The second is the size of the main city of each department.
+
+```{r setup, message = FALSE}
+library(sfdep)
+library(dplyr)
+library(ggplot2)
+
+france <- guerry |> 
+  mutate(
+    literacy_group = cut(
+      literacy,
+      quantile(literacy, 0:3 / 3),
+      labels = c("low", "medium", "high"),
+      include.lowest = TRUE
+    ),
+    city = factor(main_city, ordered = FALSE, labels = c("small", "medium", "large"))
+  )
+
+geo <- sf::st_geometry(france)
+nb <- st_contiguity(geo)
+
+ggplot(france, aes(fill = literacy_group)) +
+  geom_sf(color = "white", linewidth = 0.1) +
+  scale_fill_viridis_d(name = "Literacy") +
+  theme_void()
+```
+
+Dividing a numeric variable into groups loses information. We do it here to have an example with a clear pattern. For a real analysis of literacy, Moran's I is the better choice.
+
+## One category: join count
+
+A join is a pair of neighbors. The join count of a category is the number of joins in which both locations have the category. If it is larger than expected under a random arrangement, the category is clustered.
+
+Join counts need binary weights. With row standardized weights the result is no longer a count.
+
+```{r}
+wt <- st_weights(nb, style = "B")
+
+jc <- global_jc_test(france$literacy_group, nb, wt)
+jc[[3]]
+```
+
+The result is a list with one test for each category. The third element is the test for high literacy. `global_jc_perm()` is the same test with p-values from permutations. It does not need the assumption of a normal distribution and is the better choice for small samples and rare categories.
+
+```{r}
+set.seed(1)
+jc_perm <- global_jc_perm(france$literacy_group, nb, wt, nsim = 499)
+
+data.frame(
+  category = levels(france$literacy_group),
+  joins = sapply(jc_perm, function(.x) unname(.x$statistic)),
+  expected = sapply(jc_perm, function(.x) unname(.x$estimate[1])),
+  p_value = sapply(jc_perm, function(.x) .x$p.value)
+)
+```
+
+All three categories are clustered.
+
+## All pairs of categories: multi join count
+
+`tally_jc()` also counts the joins between different categories.
+
+```{r}
+joins <- tally_jc(france$literacy_group, nb, wt)
+
+joins |> 
+  filter(joins != "Jtot") |> 
+  mutate(
+    ratio = joincount / expected,
+    p_value = p.adjust(2 * pnorm(-abs(`z-value`)), method = "holm")
+  ) |> 
+  select(joins, joincount, expected, ratio, p_value)
+```
+
+The function returns z-values. We convert them to two-sided p-values and adjust them for six tests.
+
+High and low literacy are neighbors in only `r joins["high:low", "joincount"]` cases, while `r round(joins["high:low", "expected"])` are expected. The join count of single categories can't show this. The row `Jtot`, which we removed, contains all joins between different categories. It tests whether the categories are clustered overall.
+
+## Overall clustering as a ratio: global colocation quotient
+
+`global_colocation()` summarizes all categories in one number. It is the observed share of neighbors with the same category divided by the expected share.
+
+```{r}
+set.seed(1)
+global_colocation(france$literacy_group, nb, nsim = 499)
+global_colocation(france$city, nb, nsim = 499)
+```
+
+A department has `r round(global_colocation(france$literacy_group, nb, nsim = 1)$CLQ, 1)` times as many neighbors with the same literacy group as expected. The size of the main city is close to 1, so there is no evidence of clustering.
+
+## Two variables with a direction: pairwise colocation quotient
+
+Do departments with a large city have neighbors with high literacy? This question has two variables and a direction. `pairwise_colocation(A, B, nb)` returns a matrix. Each row is a category of A, and each column is a category of B among the neighbors of A.
+
+We use the five nearest neighbors, so each department has the same number of neighbors.
+
+```{r, message = FALSE}
+knn <- st_knn(geo, k = 5)
+
+set.seed(1)
+city_to_literacy <- pairwise_colocation(
+  france$city, france$literacy_group, knn,
+  nsim = 499
+)
+round(city_to_literacy, 2)
+```
+
+Departments with a large city have `r round(city_to_literacy["large", "high"], 2)` times as many neighbors with high literacy as expected.
+
+The opposite direction is a different question: do departments with high literacy have neighbors with a large city?
+
+```{r}
+set.seed(1)
+literacy_to_city <- pairwise_colocation(
+  france$literacy_group, france$city, knn,
+  nsim = 499
+)
+round(literacy_to_city, 2)
+```
+
+The quotient is `r round(literacy_to_city["high", "large"], 2)`. The association is weaker in this direction. A join count would give a single value for both.
+
+Both variables can be the same. `pairwise_colocation(x, x, nb)` corresponds to `tally_jc()`, with ratios instead of counts.
+
+The p-values are folded: they are the smaller one of both tails. Compare them to 0.025 for a two-sided test at the 5% level. The matrix contains nine tests, so single small p-values should be read with care.
+
+## Local methods
+
+Global methods describe the whole map. Local methods return one result for each location.
+
+`local_jc_uni()` counts the neighbors with the category for each location that has the category. It is suited for a category that is found in less than half of the locations.
+
+```{r}
+set.seed(1)
+high <- factor(france$literacy_group == "high")
+local_jc <- local_jc_uni(high, chosen = "TRUE", nb, wt, nsim = 999)
+
+names(local_jc)[1:2]
+```
+
+The first column is the number of joins, and the second column is the simulated p-value. It is `NA` for locations without the category or without joins.
+
+`local_colocation()` returns the quotient for each location and each category of B. It uses kernel weights, so close neighbors have more influence than distant ones.
+
+```{r, message = FALSE}
+self_knn <- include_self(knn)
+kernel_wt <- st_kernel_weights(self_knn, geo, "gaussian", adaptive = TRUE)
+
+set.seed(1)
+local_clq <- local_colocation(
+  france$city, france$literacy_group, self_knn, kernel_wt,
+  nsim = 199
+)
+head(local_clq)
+```
+
+The maps show the departments that are significant at the 5% level. The p-value of the local join count is two-sided and is compared to 0.05. The p-value of the local colocation quotient is folded and is compared to 0.025.
+
+```{r}
+france |> 
+  mutate(
+    `Local join count` = local_jc[[2]] <= 0.05,
+    `Local colocation quotient` = local_clq$high > 1 &
+      local_clq$p_sim_high <= 0.025
+  ) |> 
+  select(`Local join count`, `Local colocation quotient`) |> 
+  tidyr::pivot_longer(-geometry, names_to = "method", values_to = "significant") |> 
+  ggplot(aes(fill = coalesce(significant, FALSE))) +
+  geom_sf(color = "white", linewidth = 0.1) +
+  facet_wrap(~method) +
+  scale_fill_manual(
+    values = c("grey85", "#440154"),
+    labels = c("no", "yes"),
+    name = "High literacy\nclustered"
+  ) +
+  theme_void()
+```
+
+The two maps differ because the questions differ. The local join count only considers departments that have high literacy themselves. The local colocation quotient considers all departments and asks whether their neighborhood has high literacy.
+
+There are 85 tests in each map, so some of the marked departments are false positives. `p.adjust(p_value, method = "fdr")` controls their share.
+
+## Two binary variables: bivariate local join count
+
+`local_jc_bv()` finds locations where two events occur together and are surrounded by the same events. Here the events are a literacy above the median and a wealth rank in the wealthier half. A low rank means a high wealth.
+
+```{r}
+literate <- as.integer(france$literacy > median(france$literacy))
+wealthy <- as.integer(france$wealth < median(france$wealth))
+table(literate, wealthy)
+
+set.seed(1)
+both <- local_jc_bv(literate, wealthy, nb, wt, nsim = 999)
+sum(both$p_sim <= 0.025, na.rm = TRUE)
+```
+
+If no location has both events, the function counts the neighbors with the second event instead. This is useful for categories that exclude each other.
+
+## Several numeric variables: neighbor match test
+
+Creating categories from numeric variables requires cut points, and different cut points give different results. The local neighbor match test uses the numeric values. It counts for each location how many of its nearest neighbors in space are also among its nearest neighbors in the values of the variables.
+
+```{r, message = FALSE}
+set.seed(1)
+match_test <- nb_match_test(
+  list(france$literacy, france$crime_pers, france$suicides),
+  nb = st_knn(geo, k = 6),
+  k = 6,
+  nsim = 499
+)
+
+table(match_test$n_shared)
+```
+
+A large number of shared neighbors means that a department and its surroundings have a similar profile in all variables.
+
+## Summary
+
+1. Start with the question. A direction requires a colocation quotient. A test of single categories requires a join count.
+2. Choose the neighbors before looking at the results. Contiguity is common for areas and nearest neighbors are common for points.
+3. Report the ratio of observed to expected together with the p-value. A small p-value says nothing about the strength of the association.
+4. Adjust for multiple tests if there are many categories or if a local method is used.
+5. If the categories were created from a numeric variable, consider a method for numeric data.
+
+## References
+
+Anselin, L., & Li, X. (2019). Operational local join count statistics for cluster detection. *Journal of Geographical Systems*, 21(2), 189-210. <https://doi.org/10.1007/s10109-019-00299-x>
+
+Anselin, L., & Li, X. (2020). Tobler's Law in a Multivariate World. *Geographical Analysis*, 52(4), 494-510. <https://doi.org/10.1111/gean.12237>
+
+Leslie, T. F., & Kronenfeld, B. J. (2011). The Colocation Quotient: A New Measure of Spatial Association Between Categorical Subsets of Points. *Geographical Analysis*, 43(3), 306-326. <https://doi.org/10.1111/j.1538-4632.2011.00821.x>
+
+Wang, F., Hu, Y., Wang, S., & Li, X. (2017). Local Indicator of Colocation Quotient with a Statistical Significance Test: Examining Spatial Association of Crime and Facilities. *The Professional Geographer*, 69(1), 22-31. <https://doi.org/10.1080/00330124.2016.1157498>

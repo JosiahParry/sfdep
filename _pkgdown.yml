@@ -39,6 +39,8 @@ navbar:
         href: articles/basics-of-sfdep.html
       - text: spacetime and spacetime cubes
         href: articles/spacetime-s3.html
+      - text: Choosing a method for categorical data
+        href: articles/categorical-methods.html
       - text: Colocation Quotients
         href: articles/colocation-analysis.html
       - text: Conditional permutation
