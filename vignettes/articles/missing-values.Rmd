@@ -1,0 +1,240 @@
+---
+title: "Missing values in spacetime data"
+subtitle: Imputing from space, imputing from time, and comparing both
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4
+)
+```
+
+Many spatial analyses require complete data. `emerging_hotspot_analysis()` fails if a value is missing, and a spacetime object is only a spacetime cube if each location has a row for each time period.
+
+There are two sources of information about a missing value:
+
+- **Space.** Nearby locations in the same time period are often similar. `impute_space()` uses the weighted mean of the neighbors.
+- **Time.** The same location is often similar shortly before and shortly after. `impute_time()` interpolates between earlier and later values.
+
+Which source is better depends on the data. `compare_imputation()` answers this question with values that are known.
+
+## Data
+
+We use the data from the [article on emerging hot spots](understanding-emerging-hotspots.html). It contains a value for 168 locations in Boston and ten years. The data is complete. We remove 5% of the rows to create an incomplete data set.
+
+```{r setup, message = FALSE, warning = FALSE}
+library(sfdep)
+library(dplyr)
+library(ggplot2)
+
+df_fp <- system.file("extdata", "bos-ecometric.csv", package = "sfdep")
+geo_fp <- system.file("extdata", "bos-ecometric.geojson", package = "sfdep")
+
+df <- readr::read_csv(df_fp, col_types = "ccidD")
+geo <- sf::st_read(geo_fp, quiet = TRUE) |> 
+  mutate(
+    nb = st_contiguity(geometry),
+    wt = st_weights(nb)
+  )
+
+set.seed(1)
+incomplete <- slice_sample(df, prop = 0.95)
+
+bos <- spacetime(
+  incomplete, geo,
+  .loc_col = ".region_id",
+  .time_col = "time_period"
+)
+
+is_spacetime_cube(bos)
+```
+
+## Making missing values explicit
+
+The missing observations have no row, so they can't be imputed yet. `complete_spacetime_cube()` adds the rows with `NA`. `set_nbs()` and `set_wts()` then copy the neighbors and weights to each time period. They also put the rows into the order of the geometry, which is required for calculations with neighbors.
+
+```{r}
+bos <- complete_spacetime_cube(bos) |> 
+  set_nbs() |> 
+  set_wts()
+
+is_spacetime_cube(bos)
+sum(is.na(bos$value))
+```
+
+Look at the pattern of the missing values before imputing them.
+
+```{r}
+as_tibble(bos) |> 
+  summarise(missing = sum(is.na(value)), .by = time_period) |> 
+  ggplot(aes(time_period, missing)) +
+  geom_col() +
+  labs(x = NULL, y = "Missing values") +
+  theme_light()
+```
+
+Here the values are missing at random by construction. In real data they are often missing for a reason. A sensor may fail when values are high, or a district may not report for several years. Neither method corrects for this.
+
+## Imputing from space
+
+The neighbors belong to one time period, so we group by time.
+
+```{r}
+by_space <- bos |> 
+  group_by(time_period) |> 
+  mutate(value = impute_space(value, nb, wt)) |> 
+  ungroup()
+
+sum(is.na(by_space$value))
+```
+
+Neighbors that are missing are ignored. If all neighbors are missing, the value stays missing.
+
+## Imputing from time
+
+The time-series belongs to one location, so we group by location.
+
+```{r}
+by_time <- bos |> 
+  group_by(.region_id) |> 
+  mutate(value = impute_time(value, time_period)) |> 
+  ungroup()
+
+sum(is.na(by_time$value))
+```
+
+Some values are still missing. They are in the first or the last year. There is no earlier or later value to interpolate from, and `impute_time()` does not extrapolate. `method = "locf"` carries the last value forward and `method = "nocb"` carries the next value backward. A combination with `impute_space()` is another option.
+
+`max_gap` limits the length of the gaps that are filled. With yearly data an interpolation over five missing years is rarely justified.
+
+## Comparing both methods
+
+The two methods return different values. The plot shows both for each missing value.
+
+```{r, fig.width = 5, fig.height = 5}
+tibble(
+  space = by_space$value[is.na(bos$value)],
+  time = by_time$value[is.na(bos$value)]
+) |> 
+  ggplot(aes(space, time)) +
+  geom_abline(color = "grey60") +
+  geom_point(na.rm = TRUE) +
+  coord_equal() +
+  labs(x = "Imputed from space", y = "Imputed from time") +
+  theme_light()
+```
+
+In real data the true values are unknown, so this plot can't show which method is better. `compare_imputation()` therefore removes a random sample of the known values, imputes them with both methods, and returns the results together with the known values.
+
+```{r}
+set.seed(2)
+comparison <- compare_imputation(
+  bos, "value",
+  prop = 0.2,
+  nb_col = "nb",
+  wt_col = "wt"
+)
+
+head(comparison)
+```
+
+We summarize the errors with three measures. We only use rows for which both methods return a value. Otherwise the methods would be compared on different values.
+
+```{r}
+errors <- comparison |> 
+  filter(!is.na(space), !is.na(time)) |> 
+  tidyr::pivot_longer(c(space, time), names_to = "method", values_to = "imputed") |> 
+  mutate(error = imputed - observed)
+
+errors |> 
+  summarise(
+    n = n(),
+    bias = mean(error),
+    mae = mean(abs(error)),
+    rmse = sqrt(mean(error^2)),
+    correlation = cor(imputed, observed),
+    .by = method
+  )
+```
+
+- `bias` is the mean error. A value different from 0 means that the imputed values are too high or too low on average.
+- `mae` is the mean absolute error.
+- `rmse` is the root mean squared error. It gives large errors more weight.
+
+A single sample can be misleading. We repeat the comparison 50 times to see how much the errors vary.
+
+```{r}
+set.seed(3)
+
+rmse <- lapply(1:50, function(i) {
+  res <- compare_imputation(
+    bos, "value",
+    prop = 0.2,
+    nb_col = "nb",
+    wt_col = "wt"
+  )
+  res <- res[!is.na(res$space) & !is.na(res$time), ]
+  data.frame(
+    space = sqrt(mean((res$space - res$observed)^2)),
+    time = sqrt(mean((res$time - res$observed)^2))
+  )
+}) |> 
+  bind_rows()
+
+ggplot(rmse, aes(space, time)) +
+  geom_abline(color = "grey60") +
+  geom_point() +
+  coord_equal() +
+  labs(x = "RMSE from space", y = "RMSE from time") +
+  theme_light()
+
+colMeans(rmse)
+```
+
+`r round(100 * mean(rmse$time < rmse$space))`% of the points are below the line, which means a smaller error for imputation from time. In this data the history of a location is a better predictor than its neighbors.
+
+## Effect on the analysis
+
+The accuracy of single values is not the only criterion. `impute_space()` makes locations more similar to their neighbors and therefore increases the spatial autocorrelation. `impute_time()` makes time-series smoother. Compare the results of the analysis for both imputations. If the conclusions differ, they depend on the imputation.
+
+Here we compare global Moran's I for each year with the complete data.
+
+```{r}
+moran_by_year <- function(value, year) {
+  # the rows are in the order of the geometry within each year
+  sapply(split(value, year), function(.x) {
+    global_moran(.x, geo$nb, geo$wt)$I
+  })
+}
+
+complete <- spacetime(df, geo, ".region_id", "time_period") |> 
+  set_nbs()
+
+# fill the values that remain missing at the start and the end from space
+by_time <- by_time |> 
+  group_by(time_period) |> 
+  mutate(value = impute_space(value, nb, wt)) |> 
+  ungroup()
+
+moran <- tibble(
+  year = unique(bos$time_period),
+  complete = moran_by_year(complete$value, complete$time_period),
+  space = moran_by_year(by_space$value, by_space$time_period),
+  time = moran_by_year(by_time$value, by_time$time_period)
+)
+moran
+```
+
+Imputation from space gives a higher Moran's I than the complete data in `r sum(moran$space > moran$complete)` of 10 years, although only 5% of the values were imputed.
+
+## What to report
+
+- How many values were missing, and where and when.
+- Why they were missing, as far as this is known.
+- The imputation method and its error from `compare_imputation()`.
+- Whether the conclusions are the same for a different imputation.
+
+Imputed values are predictions, but later steps treat them as observations. Standard errors and p-values are therefore too small. The problem grows with the share of missing values. If many values are missing, multiple imputation or a model that includes the missing values is a better choice.

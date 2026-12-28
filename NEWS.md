@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- New `impute_space()` and `impute_time()` impute missing values from the neighbors or from the time-series of a location. `compare_imputation()` compares their accuracy for a spacetime cube (#20, #21).
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)

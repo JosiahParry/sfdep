@@ -39,6 +39,8 @@ navbar:
         href: articles/basics-of-sfdep.html
       - text: spacetime and spacetime cubes
         href: articles/spacetime-s3.html
+      - text: Missing values
+        href: articles/missing-values.html
       - text: Colocation Quotients
         href: articles/colocation-analysis.html
       - text: Conditional permutation
@@ -93,6 +95,8 @@ reference:
   - as_spacetime
   - as_sf
   - spt_update
+  - impute_space
+  - compare_imputation
 - title: Point Pattern
   contents:
   - center_mean
