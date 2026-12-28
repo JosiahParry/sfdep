@@ -16,7 +16,7 @@
 #'
 #' ## Interpretation
 #'
-#' Given that the CLQ is a ratio of the observed to expected, we interpret values larger than one to mean that there is more colocation than to be expected under the null hypothesis of no spatial association. When the value is smaller than 0, we interpret it to mean that there is less colocation than expected under the null.
+#' Given that the CLQ is a ratio of the observed to expected, we interpret values larger than one to mean that there is more colocation than to be expected under the null hypothesis of no spatial association. When the value is smaller than 1, we interpret it to mean that there is less colocation than expected under the null.
 #'
 #' @export
 #' @returns

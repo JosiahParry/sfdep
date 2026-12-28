@@ -1,5 +1,8 @@
 # sfdep (development version)
 
+- `local_colocation()` no longer returns p-values that are too small for rare categories. Permutations without the category were ignored and now count as a quotient of 0.
+- `local_colocation()` is about 15 times faster.
+- `pairwise_colocation()` no longer returns p-values of 0. The observed value is now counted as in `global_colocation()`.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)

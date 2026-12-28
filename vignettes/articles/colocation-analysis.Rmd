@@ -18,7 +18,7 @@ library(dplyr)
 
 The colocation quotient evaluates if there is a spatial association between two categorical vectors $A$ and $B$. It is similar to the join count and cross-K metric. It's unique, however, in the way that the CLQ can measure asymmetric relationships. 
 
-The CLQ is a ratio of the observed proportion of a categorical variable to the expected proportion. Values larger than 1 mean that there is more colocation than to be expected under the null hypothesis of no spatial association. When the value is smaller than 0, we interpret it to mean that there is less colocation than expected under the null.
+The CLQ is a ratio of the observed proportion of a categorical variable to the expected proportion. Values larger than 1 mean that there is more colocation than to be expected under the null hypothesis of no spatial association. When the value is smaller than 1, we interpret it to mean that there is less colocation than expected under the null.
 
 > Note that the CLQ's intended use is with point data. 
 
