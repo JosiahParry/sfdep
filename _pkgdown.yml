@@ -113,6 +113,7 @@ reference:
   - node_get_edge_col
 - title: Utility Functions
   contents:
+  - st_rename_geometry
   - tidyverse
   - recreate_listw
   - find_xj

@@ -80,22 +80,10 @@ std_dev_ellipse <- function(geometry) {
   res[["sx"]] <- sigmax
   res[["sy"]] <- sigmay
   res[["theta"]] <- theta
-  res <- rename_geometry(res, "geometry")
+  res <- st_rename_geometry(res)
   res[, c("sx", "sy", "theta")]
 }
 
-
-# Function to rename geometry column of an sf object
-# This is helpful because st_as_sf() will create a geometry column
-# called `x`
-# Taken from Ecoserv tool
-#https://github.com/ecoservR/ecoserv_tool/blob/master/R/fun_spatial.R
-rename_geometry <- function(g, name) {
-  current <- attr(g, "sf_column")
-  names(g)[names(g) == current] <- name
-  sf::st_geometry(g) <- name
-  g
-}
 
 #
 # df <- sf::st_read('/Users/josiahparry/Library/r-miniconda-arm64/envs/geo/lib/python3.8/site-packages/libpysal/examples/virginia/vautm17n_points.shp')
