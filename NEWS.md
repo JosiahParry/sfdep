@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- `critical_threshold()` and the default of `st_dist_band()` no longer leave the most isolated location without a neighbor because of rounding.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)

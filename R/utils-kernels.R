@@ -38,5 +38,8 @@ kernels <- list(
 critical_threshold <- function(geometry, k = 1) {
   pnts <- suppressMessages(check_polygon(geometry))
   knb <- spdep::knn2nb(spdep::knearneigh(pnts, k))
-  max(unlist(spdep::nbdists(knb, pnts)))
+  threshold <- max(unlist(spdep::nbdists(knb, pnts)))
+  # with dbscan installed, dnearneigh() rounds differently from nbdists(), and
+  # the most isolated location can be left without a neighbor
+  threshold * (1 + 1e-9)
 }
