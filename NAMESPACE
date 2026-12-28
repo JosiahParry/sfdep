@@ -63,6 +63,8 @@ export(node_get_edge_list)
 export(node_get_nbs)
 export(pairwise_colocation)
 export(pct_nonzero)
+export(plot_ehsa_map)
+export(plot_ehsa_trend)
 export(recreate_listw)
 export(remove_self)
 export(set_col)
@@ -97,7 +99,10 @@ export(szero)
 export(tally_jc)
 export(validate_spacetime)
 export(wt_as_matrix)
-importFrom(rlang,":=")
+importFrom(rlang,
+  ":=",
+  .data
+)
 importFrom(sf,
   st_centroid,
   st_geometry

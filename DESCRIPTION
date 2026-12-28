@@ -14,7 +14,7 @@ Suggests:
     broom,
     dbscan,
     dplyr,
-    ggplot2,
+    ggplot2 (>= 3.4.0),
     knitr,
     magrittr,
     patchwork,

@@ -280,5 +280,42 @@ head(ehsa)
 count(ehsa, classification)
 ```
 
+### Mapping the classifications
 
+`plot_ehsa_map()` maps the classification of each location. It takes the result of `emerging_hotspot_analysis()` and the spacetime object that was used to create it. To also plot the local Gi*, we run the analysis again with `include_gi = TRUE`. We use 199 simulations and a threshold of 0.05. With 199 simulations the smallest possible p-value is 1 / 200 = 0.005, so the threshold can be reached.
 
+```{r, fig.width = 7, fig.height = 6}
+set.seed(1)
+
+ehsa <- emerging_hotspot_analysis(
+  x = bos, 
+  .var = "value", 
+  include_gi = TRUE,
+  nsim = 199,
+  threshold = 0.05
+)
+
+plot_ehsa_map(ehsa, bos)
+```
+
+The function returns a ggplot object. Titles, themes, and scales can be changed with ggplot2.
+
+### Plotting the temporal trends
+
+The classification summarizes the time-series of the local Gi* in a single label. `plot_ehsa_trend()` shows the time-series behind the label. By default there is one panel for each classification. Each thin line is one location, and the thick line is the median of the panel. Points mark the time periods in which the local Gi* is significant.
+
+```{r, fig.width = 8, fig.height = 7}
+plot_ehsa_trend(ehsa, bos, threshold = 0.05)
+```
+
+The panels are a check of the classification. Hot spots should have positive values of the local Gi* and cold spots should have negative values. Persistent patterns should have points in at least 90% of the time periods.
+
+We can also look at single locations, for example at those with the strongest trends. The panel titles contain the classification and Kendall's tau.
+
+```{r, fig.width = 7, fig.height = 5}
+strongest <- ehsa |> 
+  slice_max(abs(tau), n = 4, with_ties = FALSE) |> 
+  pull(location)
+
+plot_ehsa_trend(ehsa, bos, strongest, threshold = 0.05)
+```

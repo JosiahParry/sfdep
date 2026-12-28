@@ -89,6 +89,7 @@ reference:
   - is_spacetime_cube
   - complete_spacetime_cube
   - emerging_hotspot_analysis
+  - plot_ehsa_map
   - set_col
   - as_spacetime
   - as_sf

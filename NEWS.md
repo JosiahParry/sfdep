@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- New `plot_ehsa_map()` and `plot_ehsa_trend()` map the classifications of `emerging_hotspot_analysis()` and show the local Gi* over time.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)
