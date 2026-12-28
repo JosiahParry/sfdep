@@ -1,0 +1,163 @@
+---
+title: "Describing point patterns"
+subtitle: Center, dispersion, and orientation
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+A set of points has a center, a dispersion, and an orientation. These measures summarize a pattern in a few numbers. They are useful to compare groups of points or to describe a change over time.
+
+| Question | Function |
+|:---------|:---------|
+| Where is the center? | `center_mean()`, `center_median()`, `euclidean_median()` |
+| How far are the points from the center? | `std_distance()` |
+| In which direction are the points dispersed? | `std_dev_ellipse()` with `st_ellipse()` |
+
+All functions use the coordinates as they are. Use a projected coordinate reference system with a unit such as meters. With longitude and latitude the distances are distorted.
+
+## Data
+
+We use one point for each department of France in 1830. The variables describe the department: its population in thousands and the percentage of conscripts who can read.
+
+```{r setup, message = FALSE, warning = FALSE}
+library(sfdep)
+library(dplyr)
+library(ggplot2)
+
+points <- guerry |> 
+  select(department, pop1831, literacy) |> 
+  sf::st_point_on_surface()
+
+background <- ggplot() +
+  geom_sf(data = guerry, fill = "grey95", color = "grey80", linewidth = 0.1) +
+  theme_void()
+```
+
+## Three measures of the center
+
+- `center_mean()` is the mean of the coordinates. It has the smallest sum of squared distances to all points. Distant points have a large influence.
+- `center_median()` is the median of the x and the y coordinates. Distant points have little influence. The result changes if the map is rotated.
+- `euclidean_median()` has the smallest sum of distances to all points. It is robust and does not depend on the rotation.
+
+```{r}
+geo <- sf::st_geometry(points)
+
+centers <- sf::st_sf(
+  center = c("mean", "median", "Euclidean median"),
+  geometry = c(center_mean(geo), center_median(geo), euclidean_median(geo))
+)
+
+round(sf::st_distance(centers) / 1000, 1)
+
+background +
+  geom_sf(data = points, color = "grey50", size = 0.8) +
+  geom_sf(data = centers, aes(color = center), size = 3) +
+  labs(color = "Center")
+```
+
+The matrix contains the distances between the three centers in kilometers. They are small, because the departments are spread evenly. A large difference between the mean and the median is a sign of outliers or of a skewed pattern.
+
+## Weighted center
+
+`center_mean()` accepts weights. With the population as weight, the result is the center of the population instead of the center of the departments.
+
+```{r}
+unweighted <- center_mean(geo)
+weighted <- center_mean(geo, weights = points$pop1831)
+
+# distance and direction in kilometers
+shift <- (sf::st_coordinates(weighted) - sf::st_coordinates(unweighted)) / 1000
+round(shift, 1)
+```
+
+The center of the population is `r round(abs(shift[2]))` km further `r if (shift[2] > 0) "north" else "south"`. The populous departments were in the `r if (shift[2] > 0) "north" else "south"`.
+
+## Dispersion
+
+`std_distance()` is the standard deviation for two dimensions. It is the square root of the mean squared distance to the mean center.
+
+```{r}
+std_distance(geo) / 1000
+```
+
+The value has the unit of the coordinates and depends on the size of the study area. It is most useful for comparisons. Here we compare departments with a high and a low literacy.
+
+```{r}
+groups <- points |> 
+  mutate(literacy = if_else(literacy > median(literacy), "high", "low"))
+
+groups |> 
+  as_tibble() |> 
+  summarise(
+    n = n(),
+    distance_km = std_distance(geometry) / 1000,
+    .by = literacy
+  )
+```
+
+## Orientation
+
+The standard deviational ellipse shows the dispersion in two directions. `std_dev_ellipse()` returns the center, the two radii `sx` and `sy`, and the rotation `theta`. `st_ellipse()` creates the shape.
+
+```{r}
+ellipses <- lapply(split(groups, groups$literacy), function(.x) {
+  ellipse <- std_dev_ellipse(sf::st_geometry(.x))
+  # theta is measured clockwise and st_ellipse() rotates counterclockwise
+  shape <- st_ellipse(ellipse, ellipse$sx, ellipse$sy, -ellipse$theta)
+  sf::st_sf(
+    literacy = .x$literacy[1],
+    sx_km = ellipse$sx / 1000,
+    sy_km = ellipse$sy / 1000,
+    theta = ellipse$theta,
+    geometry = sf::st_geometry(shape)
+  )
+}) |> 
+  bind_rows()
+
+sf::st_drop_geometry(ellipses)
+```
+
+```{r}
+background +
+  geom_sf(data = groups, aes(color = literacy), size = 1) +
+  geom_sf(data = ellipses, aes(color = literacy), linewidth = 0.8) +
+  labs(color = "Literacy")
+```
+
+The ellipse of the departments with a high literacy is further in the north and the east. The two ellipses overlap, so the groups are not completely separated.
+
+## Is the difference larger than expected by chance?
+
+The measures are descriptive and have no p-value. A permutation test answers whether two groups differ more than random groups. We shuffle the group labels and calculate the distance between the two centers each time.
+
+```{r}
+center_distance <- function(group) {
+  centers <- lapply(split(geo, group), center_mean)
+  as.numeric(sf::st_distance(centers[[1]], centers[[2]]))
+}
+
+observed <- center_distance(groups$literacy)
+
+set.seed(1)
+simulated <- replicate(499, center_distance(sample(groups$literacy)))
+
+observed / 1000
+(sum(simulated >= observed) + 1) / (499 + 1)
+```
+
+The distance between the centers is larger than in all random groupings.
+
+This test treats the locations as fixed and the labels as random. It assumes that labels are independent of each other. Literacy is spatially autocorrelated, which makes the p-value too small. Methods for categorical data such as `pairwise_colocation()` are an alternative.
+
+## Limits
+
+- The measures describe one center. If the pattern has several clusters, the center can be in an empty area.
+- The points of a pattern are compared to their center only. Whether points are closer to each other than expected is a different question. The package spatstat contains methods for it.
+- The result depends on the study area. Points outside of it are not included.

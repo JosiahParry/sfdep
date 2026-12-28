@@ -1,0 +1,258 @@
+---
+title: "Finding local clusters: a worked example"
+subtitle: From a map to a result that can be reported
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4
+)
+```
+
+This article shows a complete analysis of local clusters. The question is: in which departments of France were crimes against persons rare or frequent around 1830, and were these departments close to each other?
+
+The steps are:
+
+1. Look at the data.
+2. Define the neighbors and the weights.
+3. Test for global spatial autocorrelation.
+4. Find local clusters with the local Moran's I.
+5. Account for multiple tests.
+6. Compare with other local statistics.
+7. Check whether the result depends on the neighbors.
+
+## 1. Look at the data
+
+The variable `crime_pers` is the population per crime against persons. Large values mean that crimes were rare.
+
+```{r setup, message = FALSE}
+library(sfdep)
+library(dplyr)
+library(ggplot2)
+
+france <- select(guerry, department, crime_pers, literacy)
+
+ggplot(france, aes(fill = crime_pers)) +
+  geom_sf(color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(name = "Population\nper crime") +
+  theme_void()
+
+ggplot(france, aes(crime_pers)) +
+  geom_histogram(bins = 20) +
+  labs(x = "Population per crime", y = "Departments") +
+  theme_light()
+```
+
+The map suggests that similar values are close to each other. A map can be misleading, because people see patterns in random data as well. Large areas also attract more attention than small ones. The histogram shows no extreme outliers. An outlier would dominate the statistics below.
+
+## 2. Define neighbors and weights
+
+`st_contiguity()` defines two departments as neighbors if they share a border or a corner. `st_weights()` then gives all neighbors of a department the same weight, so that the weights sum to 1.
+
+```{r}
+france <- france |> 
+  mutate(
+    nb = st_contiguity(geometry),
+    wt = st_weights(nb)
+  )
+
+table(st_cardinalties(france$nb))
+```
+
+Each department has between two and eight neighbors. No department is without a neighbor.
+
+## 3. Test for global autocorrelation
+
+Global Moran's I summarizes the whole map. It is positive if neighbors are similar, close to 0 for a random arrangement, and negative if neighbors are different.
+
+```{r}
+set.seed(1)
+global_moran_perm(
+  france$crime_pers, france$nb, france$wt,
+  nsim = 999,
+  alternative = "greater"
+)
+```
+
+The observed value is larger than in all 999 permutations. The value 0.001 is the smallest possible p-value with 999 permutations. Neighboring departments have similar crime rates.
+
+The global test does not show where the similar departments are. It can also be significant without any local cluster, and local clusters can exist without a significant global test.
+
+## 4. Find local clusters
+
+`local_moran()` returns a statistic for each department. The columns `mean`, `median`, and `pysal` contain the type of the cluster. The type is defined by the value of the department and the average of its neighbors.
+
+- **High-High**: a high value with high neighbors
+- **Low-Low**: a low value with low neighbors
+- **High-Low** and **Low-High**: a department that differs from its neighbors
+
+```{r}
+set.seed(1)
+lisa <- france |> 
+  mutate(
+    lisa = local_moran(crime_pers, nb, wt, nsim = 9999)
+  ) |> 
+  tidyr::unnest(lisa)
+
+lisa |> 
+  sf::st_drop_geometry() |> 
+  select(department, ii, p_ii_sim, p_folded_sim, mean)
+```
+
+There are two simulated p-values. `p_ii_sim` is two-sided. `p_folded_sim` is the smaller one of both tails, which is about half as large. A threshold of 0.05 for `p_folded_sim` is therefore a two-sided test at the 10% level. We use `p_ii_sim`.
+
+We use 9,999 permutations. The number of permutations limits how small a p-value can be. This matters in the next step.
+
+## 5. Account for multiple tests
+
+We test 85 departments. If there were no clusters, about `r round(85 * 0.05)` of them would still have a p-value below 0.05. The false discovery rate (Benjamini and Hochberg 1995) controls the expected share of false positives among the significant results.
+
+```{r}
+lisa <- lisa |> 
+  mutate(
+    p_fdr = p.adjust(p_ii_sim, method = "fdr"),
+    cluster = if_else(p_ii_sim <= 0.05, mean, NA)
+  )
+
+lisa |> 
+  sf::st_drop_geometry() |> 
+  summarise(
+    `p <= 0.05` = sum(p_ii_sim <= 0.05),
+    `FDR <= 0.05` = sum(p_fdr <= 0.05)
+  )
+```
+
+`r sum(lisa$p_ii_sim <= 0.05)` departments are significant without a correction and `r sum(lisa$p_fdr <= 0.05)` with a correction. The map shows the uncorrected clusters.
+
+```{r}
+lisa_colors <- c(
+  "High-High" = "#B2182B",
+  "Low-Low" = "#2166AC",
+  "Low-High" = "#92C5DE",
+  "High-Low" = "#F4A582"
+)
+
+ggplot(lisa, aes(fill = cluster)) +
+  geom_sf(color = "white", linewidth = 0.1) +
+  scale_fill_manual(values = lisa_colors, na.value = "grey90") +
+  labs(fill = NULL, caption = "NA: not significant") +
+  theme_void()
+```
+
+The uncorrected clusters are consistent with the map of the data: crimes were rare in parts of the north and the center and frequent in the south. The evidence for a single department is weak, because none of them would be significant after the correction. The global test and the local tests do not contradict each other. The global test uses all departments at once and has more statistical power.
+
+The result is different for a variable with stronger autocorrelation. For literacy about half of the clusters remain after the correction.
+
+```{r}
+set.seed(1)
+literacy <- local_moran(france$literacy, france$nb, france$wt, nsim = 9999)
+
+c(
+  uncorrected = sum(literacy$p_ii_sim <= 0.05),
+  fdr = sum(p.adjust(literacy$p_ii_sim, method = "fdr") <= 0.05)
+)
+```
+
+## 6. Compare with other local statistics
+
+The local Moran's I is one of several statistics. Each one answers a slightly different question.
+
+| Function | Question |
+|:---------|:---------|
+| `local_moran()` | Is a value similar to or different from its neighbors? |
+| `local_gstar_perm()` | Is the sum of a value and its neighbors high or low? |
+| `local_c_perm()` | Is the difference between a value and its neighbors small or large? Also for several variables. |
+| `losh_perm()` | Is the variance around a location high or low? |
+
+The local Gi* finds hot spots and cold spots. It includes the department itself, so `include_self()` is required. It has no category for outliers.
+
+```{r}
+set.seed(1)
+hotspots <- france |> 
+  mutate(
+    nb = include_self(nb),
+    wt = st_weights(nb),
+    gi = local_gstar_perm(crime_pers, nb, wt, nsim = 9999)
+  ) |> 
+  tidyr::unnest(gi)
+
+table(
+  `Local Moran` = coalesce(as.character(lisa$cluster), "not significant"),
+  `Local Gi*` = if_else(
+    hotspots$p_sim <= 0.05,
+    if_else(hotspots$gi_star > 0, "high", "low"),
+    "not significant"
+  )
+)
+```
+
+Both statistics select the same departments, except for the outlier. Decide which statistic fits the question before looking at the results. Selecting the statistic with the most clusters increases the number of false positives.
+
+## 7. Check the choice of neighbors
+
+The neighbors are an assumption. We repeat the analysis with other reasonable definitions: the four nearest neighbors, the eight nearest neighbors, and all departments within 100 km.
+
+```{r, message = FALSE, warning = FALSE}
+geo <- sf::st_geometry(france)
+
+neighbors <- list(
+  contiguity = france$nb,
+  `4 nearest` = st_knn(geo, k = 4),
+  `8 nearest` = st_knn(geo, k = 8),
+  `100 km` = st_dist_band(geo, upper = 100000)
+)
+
+set.seed(1)
+results <- lapply(neighbors, function(nb) {
+  wt <- st_weights(nb)
+  res <- local_moran(france$crime_pers, nb, wt, nsim = 9999)
+  res$moran <- global_moran(france$crime_pers, nb, wt)$I
+  res
+})
+
+tibble(
+  neighbors = names(results),
+  `global Moran's I` = sapply(results, function(.x) .x$moran[1]),
+  `p <= 0.05` = sapply(results, function(.x) sum(.x$p_ii_sim <= 0.05)),
+  `FDR <= 0.05` = sapply(results, function(.x) {
+    sum(p.adjust(.x$p_ii_sim, method = "fdr") <= 0.05)
+  })
+)
+```
+
+Global Moran's I is positive for all definitions. The local result is less stable. The next map counts for how many of the four definitions a department is significant without a correction.
+
+```{r}
+france |> 
+  mutate(
+    times = rowSums(sapply(results, function(.x) .x$p_ii_sim <= 0.05))
+  ) |> 
+  ggplot(aes(fill = factor(times))) +
+  geom_sf(color = "white", linewidth = 0.1) +
+  scale_fill_brewer(palette = "Purples", name = "Significant in") +
+  theme_void()
+```
+
+Departments that are significant for all definitions do not depend on this choice. A result that only appears for one definition is weak evidence.
+
+## What to report
+
+- The definition of the neighbors and the weights, and why they were chosen.
+- The statistic, the number of permutations, and the type of the p-value.
+- The global result.
+- The number of clusters with and without a correction for multiple tests.
+- How the result changes for other neighbors.
+- The seed and the version of the package, for example with `packageVersion("sfdep")`.
+
+A cluster is a description. It does not explain why values are similar. Possible reasons are a shared cause, an influence between neighbors, or a similar composition of the population.
+
+## References
+
+Anselin, L. (1995). Local Indicators of Spatial Association - LISA. *Geographical Analysis*, 27(2), 93-115. <https://doi.org/10.1111/j.1538-4632.1995.tb00338.x>
+
+Benjamini, Y., & Hochberg, Y. (1995). Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. *Journal of the Royal Statistical Society: Series B*, 57(1), 289-300. <https://doi.org/10.1111/j.2517-6161.1995.tb02031.x>
+
+Getis, A., & Ord, J. K. (1992). The Analysis of Spatial Association by Use of Distance Statistics. *Geographical Analysis*, 24(3), 189-206. <https://doi.org/10.1111/j.1538-4632.1992.tb00261.x>

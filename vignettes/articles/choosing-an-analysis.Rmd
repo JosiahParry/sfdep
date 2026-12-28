@@ -1,0 +1,150 @@
+---
+title: "Choosing an analysis"
+subtitle: Which function answers which question
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4
+)
+```
+
+sfdep contains many functions that are closely related. This guide helps to choose between them. It has three parts, which follow the order of an analysis: choose the neighbors, choose the weights, and choose the statistic.
+
+## Overview of questions
+
+| Question | Start with | More |
+|:---------|:-----------|:-----|
+| Are nearby values similar? | `global_moran_perm()` | [Global measures](#global-measures) |
+| Where are clusters of high or low values? | `local_moran()`, `local_gstar_perm()` | [Finding local clusters](local-clusters.html) |
+| How do clusters change over time? | `emerging_hotspot_analysis()` | [Emerging hot spots](understanding-emerging-hotspots.html) |
+| Are categories close to each other? | `global_jc_perm()`, `pairwise_colocation()` | [Methods for categorical data](categorical-methods.html) |
+| Do groups differ in a numeric variable? | `spatial_anova()` | [Spatial ANOVA](spatial-anova.html) |
+| Which areas form a region? | `cluster_skater()` | [Clustering with SKATER](regionalization.html) |
+| Where is the center of points, and how dispersed are they? | `center_mean()`, `std_dev_ellipse()` | [Point patterns](point-patterns.html) |
+| What are plausible values for missing data? | `impute_space()`, `impute_time()` | [Missing values](missing-values.html) |
+
+## Choosing neighbors
+
+The neighbors define what "nearby" means. All later results depend on this choice. It should follow from the process that is studied and should be made before looking at the results.
+
+| Function | Neighbors are | Suited for | Note |
+|:---------|:--------------|:-----------|:-----|
+| `st_contiguity()` | areas that share a border | areas that cover a surface | islands have no neighbors |
+| `st_knn()` | the `k` nearest locations | points, areas of very different size | the relation is not symmetric |
+| `st_dist_band()` | all locations within a distance | processes with a known range | the number of neighbors varies |
+| `st_nb_delaunay()`, `st_nb_gabriel()`, `st_nb_relative()` | connected in a graph | irregularly spaced points | use `spdep::make.sym.nb()` for symmetric neighbors |
+| `st_block_nb()` | members of the same group | hierarchical data such as schools in districts | no neighbors between groups |
+
+The number of neighbors shows the consequences of the choice.
+
+```{r setup, message = FALSE, warning = FALSE}
+library(sfdep)
+library(dplyr)
+library(ggplot2)
+
+geo <- sf::st_geometry(guerry)
+points <- sf::st_point_on_surface(geo)
+
+neighbors <- list(
+  contiguity = st_contiguity(geo),
+  `5 nearest` = st_knn(points, k = 5),
+  `100 km` = st_dist_band(points, upper = 100000),
+  # spdep creates one-sided neighbors for this graph
+  gabriel = spdep::make.sym.nb(st_nb_gabriel(points))
+)
+
+t(sapply(neighbors, function(nb) summary(st_cardinalties(nb))))
+```
+
+A distance band can connect some locations to many others and leave some without a neighbor. `st_knn()` gives each location the same number.
+
+Two checks help before going on:
+
+- Is there a location without neighbors? If yes, decide whether to connect it, for example with `nb_union()` and `st_knn()`, or to exclude it.
+- Is the network connected as expected? Rivers, borders, and mountains can separate areas that share a border on the map.
+
+## Choosing weights
+
+The weights define how much influence each neighbor has.
+
+| Function | Weights | Suited for |
+|:---------|:--------|:-----------|
+| `st_weights(nb)` | row standardized: the weights of each location sum to 1 | most analyses, because the spatial lag is an average |
+| `st_weights(nb, style = "B")` | binary: each neighbor counts 1 | join counts and the global G |
+| `st_inverse_distance()` | decrease with distance | processes that weaken with distance |
+| `st_kernel_weights()` | decrease with distance up to a threshold | smooth decay, colocation quotients |
+
+Row standardization gives a location with two neighbors and a location with eight neighbors the same total weight. With binary weights the location with eight neighbors has more influence on global statistics.
+
+## Global measures
+
+Global measures return one value for the whole map.
+
+| Function | Compares | Detects |
+|:---------|:---------|:--------|
+| `global_moran_perm()` | deviations of neighbors from the mean | similar or different neighbors |
+| `global_c_perm()` | differences between neighbors | similar or different neighbors, more sensitive to local differences |
+| `global_g_test()` | products of neighboring values | whether high values or low values are clustered |
+| `global_moran_bv()` | one variable with the neighbors of a second variable | association between two variables in space |
+| `spatial_gini()` | differences between neighbors and between other pairs | how inequality is divided between neighbors and others |
+
+Moran's I and Geary's C usually lead to the same conclusion. The global G answers a different question. It requires positive values and shows whether the clusters consist of high or low values.
+
+We compare the three measures with the population per crime against persons.
+
+```{r}
+x <- guerry$crime_pers
+nb <- neighbors$contiguity
+wt <- st_weights(nb)
+binary_wt <- st_weights(nb, style = "B")
+
+set.seed(1)
+moran <- global_moran_perm(x, nb, wt, nsim = 999, alternative = "greater")
+geary <- global_c_test(x, nb, wt)
+g <- global_g_test(x, nb, binary_wt)
+
+tibble(
+  measure = c("Moran's I", "Geary's C", "Global G"),
+  observed = c(moran$statistic, geary$estimate[1], g$estimate[1]),
+  expected = c(-1 / (length(x) - 1), geary$estimate[2], g$estimate[2]),
+  p_value = c(moran$p.value, geary$p.value, g$p.value)
+)
+```
+
+- Moran's I is larger than expected, so neighbors are similar.
+- Geary's C is smaller than its expected value of 1. This also means that neighbors are similar. The direction is the opposite of Moran's I.
+- The global G is larger than expected, so high values are clustered. In this variable high values mean few crimes.
+
+### Permutation or analytical test
+
+Most measures have two versions. The versions ending in `_test` use a formula for the expected value and the variance. The versions ending in `_perm` shuffle the values and compare the observed statistic to the shuffled ones.
+
+- Use permutations if the variable is not normally distributed or if there are few locations.
+- Use the analytical test for very large data sets or if the result must not depend on random numbers.
+- Set a seed with `set.seed()` and report the number of permutations.
+
+## Local measures
+
+Local measures return one value for each location. The article [Finding local clusters](local-clusters.html) compares them in a complete example. In short:
+
+- `local_moran()` for clusters and outliers.
+- `local_gstar_perm()` for hot spots and cold spots. Use `include_self()` first.
+- `local_c_perm()` for similarity between neighbors, also for several variables at once.
+- `losh_perm()` for differences in the local variance.
+- `nb_match_test()` for locations with neighbors that are similar in several variables.
+
+## From description to explanation
+
+The functions in this package describe spatial patterns. They do not explain them. If the question is how a variable depends on other variables, a regression model is needed. Test the residuals of an ordinary regression with `spdep::lm.morantest()`. If they are spatially autocorrelated, the package spatialreg contains models that account for it.
+
+## Common mistakes
+
+- **Changing the neighbors until the result is significant.** Choose the neighbors first and report results for alternatives.
+- **Using counts without considering the population.** A map of crimes is often a map of the population. Use rates.
+- **Reading folded p-values as two-sided p-values.** Columns named `p_folded_sim` contain the smaller one of both tails. Compare them to half of the significance level.
+- **Ignoring multiple tests.** Local measures test each location. Use `p.adjust()`.
+- **Interpreting the result for the wrong unit.** Results for departments do not apply to persons, and results can change if the areas are drawn differently.

@@ -37,6 +37,12 @@ navbar:
       menu:
       - text: Basics of sfdep
         href: articles/basics-of-sfdep.html
+      - text: Choosing an analysis
+        href: articles/choosing-an-analysis.html
+      - text: Finding local clusters
+        href: articles/local-clusters.html
+      - text: Describing point patterns
+        href: articles/point-patterns.html
       - text: spacetime and spacetime cubes
         href: articles/spacetime-s3.html
       - text: Colocation Quotients
