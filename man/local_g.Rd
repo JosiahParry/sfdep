@@ -44,6 +44,10 @@ x <- guerry$crime_pers
 nb <- st_contiguity(guerry)
 wt <- st_weights(nb)
 
+# z-scores
+head(local_g(x, nb, wt))
+
+# with p-values from conditional permutations
 res <- local_g_perm(x, nb, wt)
 
 head(res)

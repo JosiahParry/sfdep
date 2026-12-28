@@ -24,3 +24,27 @@ a spacetime object
 \description{
 dplyr methods for spacetime objects.
 }
+\examples{
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  df_fp <- system.file("extdata", "bos-ecometric.csv", package = "sfdep")
+  geo_fp <- system.file("extdata", "bos-ecometric.geojson", package = "sfdep")
+
+  # read in data
+  df <- read.csv(
+    df_fp, colClasses = c("character", "character", "integer", "double", "Date")
+  )
+  geo <- sf::st_read(geo_fp, quiet = TRUE)
+
+  # Create spacetime object called `bos`
+  bos <- spacetime(df, geo, ".region_id", "time_period")
+
+  # difference from the mean of each location
+  res <- dplyr::group_by(bos, .region_id)
+  res <- dplyr::mutate(res, difference = value - mean(value))
+  res <- dplyr::ungroup(res)
+
+  # the result is still a spacetime object
+  is_spacetime(res)
+  res
+}
+}

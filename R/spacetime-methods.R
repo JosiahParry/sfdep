@@ -21,6 +21,27 @@
 #' @param x a spacetime object
 #' @param ... unused
 #' @returns an object of class spacetime with updated attributes
+#' @export
+#' @examples
+#' df_fp <- system.file("extdata", "bos-ecometric.csv", package = "sfdep")
+#' geo_fp <- system.file("extdata", "bos-ecometric.geojson", package = "sfdep")
+#'
+#' # read in data
+#' df <- read.csv(
+#'   df_fp, colClasses = c("character", "character", "integer", "double", "Date")
+#' )
+#' geo <- sf::st_read(geo_fp, quiet = TRUE)
+#'
+#' # Create spacetime object called `bos`
+#' bos <- spacetime(df, geo, ".region_id", "time_period")
+#'
+#' # the attributes do not change when rows are removed
+#' recent <- bos[bos$year >= 2015, ]
+#' attr(recent, "n_times")
+#'
+#' recent <- spt_update(recent)
+#' attr(recent, "n_times")
+#' attr(recent, "times")
 spt_update <- function(x, ...) {
   stopifnot(is_spacetime(x))
   context <- active(x)
@@ -149,6 +170,29 @@ print.spacetime <- function(x, ...) {
 #' @name tidyverse
 #' @param .data a data frame
 #' @param ... additional arguments
+#' @examples
+#' if (requireNamespace("dplyr", quietly = TRUE)) {
+#'   df_fp <- system.file("extdata", "bos-ecometric.csv", package = "sfdep")
+#'   geo_fp <- system.file("extdata", "bos-ecometric.geojson", package = "sfdep")
+#'
+#'   # read in data
+#'   df <- read.csv(
+#'     df_fp, colClasses = c("character", "character", "integer", "double", "Date")
+#'   )
+#'   geo <- sf::st_read(geo_fp, quiet = TRUE)
+#'
+#'   # Create spacetime object called `bos`
+#'   bos <- spacetime(df, geo, ".region_id", "time_period")
+#'
+#'   # difference from the mean of each location
+#'   res <- dplyr::group_by(bos, .region_id)
+#'   res <- dplyr::mutate(res, difference = value - mean(value))
+#'   res <- dplyr::ungroup(res)
+#'
+#'   # the result is still a spacetime object
+#'   is_spacetime(res)
+#'   res
+#' }
 group_by.spacetime <- function(.data, ...) {
   res <- NextMethod(.data, ...)
   class(res) <- c("spacetime", class(res))

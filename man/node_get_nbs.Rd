@@ -41,7 +41,8 @@ Given a tidygraph object, create a list column of edge data for each node in the
 }
 \examples{
 
-if (interactive()) {
+if (requireNamespace("sfnetworks", quietly = TRUE) &&
+  requireNamespace("dplyr", quietly = TRUE)) {
   net <- sfnetworks::as_sfnetwork(
     sfnetworks::roxel
   )

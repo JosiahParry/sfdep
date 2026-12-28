@@ -18,7 +18,8 @@
 #'
 #' @examples
 #'
-#' if (interactive()) {
+#' if (requireNamespace("sfnetworks", quietly = TRUE) &&
+#'   requireNamespace("dplyr", quietly = TRUE)) {
 #'   net <- sfnetworks::as_sfnetwork(
 #'     sfnetworks::roxel
 #'   )

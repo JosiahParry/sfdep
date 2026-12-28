@@ -20,3 +20,24 @@ A spacetime object's attributes are sticky and will not change if subsetted
 for example by using \code{\link[dplyr:filter]{dplyr::filter()}} or \code{\link[dplyr:slice]{dplyr::slice()}}. Update the
 locations and times of a spacetime object.
 }
+\examples{
+df_fp <- system.file("extdata", "bos-ecometric.csv", package = "sfdep")
+geo_fp <- system.file("extdata", "bos-ecometric.geojson", package = "sfdep")
+
+# read in data
+df <- read.csv(
+  df_fp, colClasses = c("character", "character", "integer", "double", "Date")
+)
+geo <- sf::st_read(geo_fp, quiet = TRUE)
+
+# Create spacetime object called `bos`
+bos <- spacetime(df, geo, ".region_id", "time_period")
+
+# the attributes do not change when rows are removed
+recent <- bos[bos$year >= 2015, ]
+attr(recent, "n_times")
+
+recent <- spt_update(recent)
+attr(recent, "n_times")
+attr(recent, "times")
+}

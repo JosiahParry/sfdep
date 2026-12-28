@@ -1,5 +1,7 @@
 # sfdep (development version)
 
+- `spt_update()` is now exported. It was documented but could not be used.
+- All exported functions now have an example that is run in R CMD check.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)

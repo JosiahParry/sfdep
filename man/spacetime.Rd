@@ -90,6 +90,9 @@ df <- read.csv(
 
 geo <- sf::st_read(geo_fp)
 
+# returns nothing if the input is valid
+validate_spacetime(df, geo, ".region_id", "year")
+
 bos <- spacetime(df, geo, ".region_id", "year")
 is_spacetime(bos)
 bos

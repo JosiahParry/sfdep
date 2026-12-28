@@ -48,7 +48,18 @@ local_c <- function(x, nb, wt, ...) {
 #' @export
 #' @examples
 #'
-#' local_c_perm(guerry_nb$crime_pers, guerry_nb$nb, guerry_nb$wt)
+#' x <- guerry_nb$crime_pers
+#' nb <- guerry_nb$nb
+#' wt <- guerry_nb$wt
+#'
+#' # the observed statistic
+#' head(local_c(x, nb, wt))
+#'
+#' # with p-values from conditional permutations
+#' head(local_c_perm(x, nb, wt))
+#'
+#' # multivariate local Geary
+#' head(local_c_perm(list(x, guerry_nb$literacy), nb, wt))
 #'
 #' @returns a `data.frame` with columns
 #'

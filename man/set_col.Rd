@@ -42,7 +42,6 @@ use \code{\link[=set_col]{set_col()}}
 }
 \examples{
 
-if (interactive()) {
 df_fp <- system.file("extdata", "bos-ecometric.csv", package = "sfdep")
 geo_fp <- system.file("extdata", "bos-ecometric.geojson", package = "sfdep")
 
@@ -61,9 +60,9 @@ bos$nb <- st_contiguity(bos)
 bos$wt <- st_weights(bos$nb)
 bos$card <- st_cardinalties(bos$nb)
 
+# the columns are repeated for each time period
 set_nbs(bos)
 set_wts(bos)
 set_col(bos, "card")
 set_col(bos, "card", "cardinalities")
-}
 }
