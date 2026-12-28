@@ -45,6 +45,8 @@ navbar:
         href: articles/conditional-permutation.html
       - text: Emerging Hot Spot Analysis
         href: articles/understanding-emerging-hotspots.html
+      - text: Clustering with SKATER
+        href: articles/regionalization.html
 reference:
 - title: Neighbors
   contents:
@@ -73,6 +75,9 @@ reference:
   - losh
   - losh_perm
   - nb_match_test
+- title: Clustering
+  contents:
+  - cluster_skater
 - title: Global Measure of Spatial Autocorrelation
   contents:
   - starts_with("global")

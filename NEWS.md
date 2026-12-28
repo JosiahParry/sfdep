@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- New `cluster_skater()` groups observations into spatially connected clusters with the SKATER algorithm (#27).
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)
