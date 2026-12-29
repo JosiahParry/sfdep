@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- `global_jc_perm()` now passes `alternative` to `spdep::joincount.mc()`. P-values change for `"less"` and `"two.sided"`.
 - `nb_union()` no longer keeps the no-neighbor `0` next to real neighbors.
 - `emerging_hotspot_analysis()` now returns each result next to the right location when the geometry is not sorted by location ID.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
