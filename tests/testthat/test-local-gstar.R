@@ -50,3 +50,43 @@ test_that("local_gstar and local_gstar_perm preserve non-default weights when se
   expect_equal(res_perm$e_gi, as.numeric(expected_internals[, 2]))
   expect_equal(res_perm$var_gi, as.numeric(expected_internals[, 3]))
 })
+
+test_that("local_gstar and local_gstar_perm accept neighbors copied by set_nbs()", {
+  # the copied columns have no `self.included` attribute
+  df <- read.csv(
+    system.file("extdata", "bos-ecometric.csv", package = "sfdep"),
+    colClasses = c("character", "character", "integer", "double", "Date")
+  )
+  geo <- sf::st_read(
+    system.file("extdata", "bos-ecometric.geojson", package = "sfdep"),
+    quiet = TRUE
+  )
+  bos <- activate(
+    spacetime(df, geo, .loc_col = ".region_id", .time_col = "time_period"),
+    "geometry"
+  )
+  bos$nb <- include_self(st_contiguity(bos))
+  bos$wt <- st_weights(bos$nb)
+  expected_nb <- bos$nb
+
+  cube <- set_wts(set_nbs(bos))
+  slice <- cube[cube$time_period == min(cube$time_period), ]
+  expected <- spdep::localG(
+    slice$value,
+    recreate_listw(expected_nb, st_weights(expected_nb))
+  )
+
+  expect_equal(
+    as.numeric(local_gstar(slice$value, slice$nb, slice$wt)),
+    as.numeric(expected)
+  )
+  expect_equal(
+    local_gstar_perm(slice$value, slice$nb, slice$wt, nsim = 19)$gi_star,
+    as.numeric(expected)
+  )
+
+  bos$nb <- st_contiguity(bos)
+  cube <- set_nbs(bos)
+  slice <- cube[cube$time_period == min(cube$time_period), ]
+  expect_error(local_gstar(slice$value, slice$nb, slice$wt), "include_self")
+})
