@@ -1,6 +1,8 @@
 # sfdep (development version)
 
+- `nb_union()` no longer keeps the no-neighbor `0` next to real neighbors.
 - New `spatial_anova()` tests for differences between groups when observations are spatially autocorrelated.
+- `emerging_hotspot_analysis()` now returns each result next to the right location when the geometry is not sorted by location ID.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)
