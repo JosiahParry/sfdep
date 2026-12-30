@@ -67,10 +67,9 @@ local_colocation_calc <- function(A, B, listw) {
       if (anyNA(c(.xj, .wt))) {
         return(NA)
       }
-      res <- stats::aggregate(. ~ .xj, data.frame(.xj, .wt), sum, na.rm = TRUE)
-      res[["prop"]] <- res[[".wt"]] / sum(.wt, na.rm = TRUE)
-      res <- res[["prop"]] / denominator[res[[".xj"]]]
-      res[b_vals]
+      # sum of the weights for each category, NA if the category is absent
+      res <- tapply(.wt, .xj, sum) / sum(.wt)
+      res[b_vals] / denominator[b_vals]
     },
     bij,
     wt
@@ -101,8 +100,10 @@ local_colocation_impl <- function(A, B, listw, nsim = 99) {
   for (j in seq_len(ncol(obs))) {
     obs_j <- obs[, j]
     reps_j <- reps[, j, ]
-    l <- (rowSums(obs_j >= reps_j, na.rm = TRUE) + 1) / (nsim + 1)
-    g <- (rowSums(obs_j <= reps_j, na.rm = TRUE) + 1) / (nsim + 1)
+    # a category that is absent from the permuted neighbors has a quotient of 0
+    reps_j[is.na(reps_j)] <- 0
+    l <- (rowSums(obs_j >= reps_j) + 1) / (nsim + 1)
+    g <- (rowSums(obs_j <= reps_j) + 1) / (nsim + 1)
     p <- pmin(l, g)
     p[is.na(obs_j)] <- NA
     res_ps[, j] <- p
