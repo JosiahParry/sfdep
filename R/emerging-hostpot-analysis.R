@@ -148,9 +148,10 @@ emerging_hotspot_analysis <- function(
     location = attr(x, "geometry")[[.loc_col]],
     do.call(
       rbind,
-      lapply(split(all_gis, x[[.loc_col]]), function(.x) {
-        classify_hotspot(.x, threshold)
-      })
+      lapply(
+        split(all_gis, match(x[[.loc_col]], attr(x, "geometry")[[.loc_col]])),
+        function(.x) classify_hotspot(.x, threshold)
+      )
     )
   )
 
