@@ -1,6 +1,8 @@
 # sfdep (development version)
 
 - `is_spacetime_cube()` now returns `FALSE` for empty spacetime objects and when data and geometry locations do not match or contain `NA` (#23).
+- `nb_union()` no longer keeps the no-neighbor `0` next to real neighbors.
+- `emerging_hotspot_analysis()` now returns each result next to the right location when the geometry is not sorted by location ID.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
 - **Breaking change:** `local_gstar()` and `local_gstar_perm()` now error when `self.included` is missing or not `TRUE` on `nb` instead of silently adding self and recalculating weights (#16).
 - Adds a hex sticker (#62)
