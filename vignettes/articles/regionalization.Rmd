@@ -1,0 +1,156 @@
+---
+title: "Spatially constrained clustering with SKATER"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+Regionalization groups many small areas into a few larger regions. The areas in a region should be similar to each other, and each region should be a single connected piece of the map. A standard clustering method such as k-means only uses the first criterion. Its clusters are usually scattered over the map.
+
+SKATER (Assunção et al. 2006) uses both criteria. It treats the areas as a graph in which neighbors are connected by an edge. The cost of an edge is the distance between the two neighbors in attribute space. The algorithm then works in two steps:
+
+1. The graph is reduced to its minimum spanning tree. The tree connects all areas with the smallest possible sum of costs.
+2. Edges are removed from the tree. Each removal splits one cluster in two. The edge that reduces the dissimilarity within the clusters the most is removed first.
+
+`cluster_skater()` does this with functions from spdep and returns the cluster of each area.
+
+## Example
+
+We group the departments of France in 1830 by six variables of the `guerry` data. In this data larger values of `crime_pers` and `crime_prop` mean fewer crimes, because the variables are the population per crime.
+
+```{r setup, message = FALSE}
+library(sfdep)
+library(dplyr)
+library(ggplot2)
+
+vars <- c(
+  "crime_pers", "crime_prop", "literacy", "donations", "infants", "suicides"
+)
+
+x <- sf::st_drop_geometry(guerry)[vars]
+nb <- st_contiguity(guerry)
+```
+
+`x` can be a data frame or a list of vectors. The variables are standardized by default because they have different units.
+
+```{r}
+clusters <- cluster_skater(x, nb, k = 5)
+table(clusters)
+```
+
+For comparison we also create five clusters with k-means, which does not use the neighbors.
+
+```{r}
+set.seed(1)
+kmeans_clusters <- kmeans(scale(x), centers = 5, nstart = 50)$cluster
+
+guerry |> 
+  select(geometry) |> 
+  mutate(SKATER = clusters, `k-means` = kmeans_clusters) |> 
+  tidyr::pivot_longer(-geometry, names_to = "method", values_to = "cluster") |> 
+  ggplot(aes(fill = factor(cluster))) +
+  geom_sf(color = "white", linewidth = 0.1) +
+  facet_wrap(~method) +
+  scale_fill_brewer(palette = "Set2") +
+  labs(fill = "Cluster") +
+  theme_void()
+```
+
+The clusters of SKATER are connected. Those of k-means are not. The numbers of the clusters have no meaning, so the colors can't be compared between the two maps.
+
+## The cost of the spatial constraint
+
+The constraint has a cost: connected clusters are less homogeneous than unconstrained clusters. We can measure this with the share of the total sum of squares that lies between the clusters. A value of 1 means that all areas in a cluster are identical.
+
+```{r}
+between_share <- function(clusters, x) {
+  x <- scale(x)
+  within <- sapply(split(as.data.frame(x), clusters), function(.x) {
+    sum(scale(.x, scale = FALSE)^2)
+  })
+  1 - sum(within) / sum(x^2)
+}
+
+between_share(clusters, x)
+between_share(kmeans_clusters, x)
+```
+
+A large difference means that similar areas are not close to each other. In that case spatially connected regions describe the data poorly.
+
+## Choosing the number of clusters
+
+There is no test for the correct number of clusters. A plot of the share for several values of `k` helps to find a value after which additional clusters improve the result only a little.
+
+```{r, fig.height = 4}
+k_values <- 2:12
+
+tibble(
+  k = k_values,
+  share = sapply(k_values, function(k) {
+    between_share(cluster_skater(x, nb, k), x)
+  })
+) |> 
+  ggplot(aes(k, share)) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = k_values) +
+  labs(x = "Number of clusters", y = "Share between clusters") +
+  theme_light()
+```
+
+The curve is a guide. The purpose of the regions matters too, for example how many regions can be administered.
+
+## Minimum size
+
+SKATER often creates very small clusters because outliers are split off first. `min_size` sets the minimum number of areas in a cluster.
+
+```{r}
+table(cluster_skater(x, nb, k = 5, min_size = 10))
+```
+
+With `size` the minimum applies to the sum of a variable. Here each region must have at least 3 million inhabitants. The variable `pop1831` is the population in thousands.
+
+```{r}
+regions <- cluster_skater(x, nb, k = 5, min_size = 3000, size = guerry$pop1831)
+tapply(guerry$pop1831, regions, sum)
+```
+
+## Sensitivity to the neighbors
+
+The neighbors define which clusters are possible. Results should not be reported for a single neighbor definition. We compare contiguity with the six nearest neighbors. The adjusted Rand index would summarize the agreement in one number. A cross table needs no additional package.
+
+```{r}
+knn_clusters <- cluster_skater(x, st_knn(sf::st_geometry(guerry), k = 6), k = 5)
+table(contiguity = clusters, knn = knn_clusters)
+```
+
+Each row that is spread over several columns is a cluster that depends on the choice of neighbors.
+
+## Describing the clusters
+
+Finally, we describe the regions by the mean of each variable in standard deviations from the overall mean.
+
+```{r}
+as_tibble(scale(x)) |> 
+  mutate(cluster = clusters) |> 
+  summarise(n = n(), across(all_of(vars), \(.x) round(mean(.x), 2)), .by = cluster) |> 
+  arrange(cluster)
+```
+
+These differences must not be tested with an ANOVA or a t-test. The clusters were created to maximize the differences between them, so the p-values would be far too small.
+
+## Limits
+
+- All observations must be connected. Islands need to be removed, clustered separately, or connected with other neighbors, for example with `st_knn()`.
+- The algorithm never revisits a removed edge, so the result is not guaranteed to be the best partition.
+- SKATER always returns clusters, also for data without any structure. Check first whether the variables are spatially autocorrelated, for example with `global_moran_perm()`.
+
+## References
+
+Assunção, R. M., Neves, M. C., Câmara, G., & Da Costa Freitas, C. (2006). Efficient regionalization techniques for socio-economic geographical units using minimum spanning trees. *International Journal of Geographical Information Science*, 20(7), 797-811. <https://doi.org/10.1080/13658810600665111>
