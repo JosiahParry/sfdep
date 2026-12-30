@@ -150,7 +150,8 @@ print.spacetime <- function(x, ...) {
 #' @param .data a data frame
 #' @param ... additional arguments
 group_by.spacetime <- function(.data, ...) {
-  res <- NextMethod(.data, ...)
+  # NextMethod() already passes `...`, a second time would duplicate the groups
+  res <- NextMethod()
   class(res) <- c("spacetime", class(res))
   res
 }
@@ -169,10 +170,14 @@ mutate.spacetime <- function(.data, ...) {
 
 #' @name tidyverse
 ungroup.spacetime <- function(.data, ...) {
-  res <- NextMethod(.data, ...)
-  .cols <- colnames(res)
-  attributes(res) <- attributes(.data)
-  attr(res, "names") <- .cols
+  res <- NextMethod()
+  # restore the spacetime attributes without those that define the groups
+  spt_attrs <- setdiff(
+    names(attributes(.data)),
+    c("names", "row.names", "class", "groups")
+  )
+  attributes(res)[spt_attrs] <- attributes(.data)[spt_attrs]
+  class(res) <- union("spacetime", class(res))
   res
 }
 
