@@ -1,5 +1,7 @@
 # sfdep (development version)
 
+- `nb_union()` no longer keeps the no-neighbor `0` next to real neighbors.
+- `emerging_hotspot_analysis()` now returns each result next to the right location when the geometry is not sorted by location ID.
 - `dplyr::group_by()` now accepts more than one variable for a spacetime object.
 - `dplyr::ungroup()` now removes the groups of a spacetime object. Before, the groups were kept and later calculations were done by group.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
