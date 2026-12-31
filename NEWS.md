@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- `set_nbs()`, `set_wts()`, `set_col()` and `spt_order()` now match numeric and factor location IDs by value, not by position.
 - `nb_union()` no longer keeps the no-neighbor `0` next to real neighbors.
 - `emerging_hotspot_analysis()` now returns each result next to the right location when the geometry is not sorted by location ID.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).
