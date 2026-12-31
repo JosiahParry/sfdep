@@ -71,15 +71,33 @@ is_spacetime_cube <- function(x, ...) {
 
   times <- sort(unique(x[[.time_col]]))
   n_times <- length(times)
-  n_locs <- length(attr(x, "geometry")[[.loc_col]])
+  geo_locs <- attr(x, "geometry")[[.loc_col]]
+  n_locs <- length(geo_locs)
+  obs_locs <- x[[.loc_col]]
+
+  # empty objects satisfy row-count and vacuous table checks below
+  if (n_times == 0L || n_locs == 0L || nrow(x) == 0L) {
+    cli::cli_alert_warning(
+      "Spacetime object must contain at least one location and one time period."
+    )
+    return(FALSE)
+  }
 
   # check if it is a complete spacetime object
   # meaning every location has 1 obs for each time period
   # check if every time-period and location have one obs
   # check number of rows = n_times * n_locs
-  if (!nrow(x) == (n_times * n_locs)) {
+  if (nrow(x) != (n_times * n_locs)) {
     cli::cli_alert_warning(
       "Number of rows does not equal `n time-periods x n locations`"
+    )
+    return(FALSE)
+  }
+
+  # table() drops NA values and does not compare against geometry locations
+  if (anyNA(obs_locs) || anyNA(geo_locs) || !setequal(obs_locs, geo_locs)) {
+    cli::cli_alert_warning(
+      "Locations in data do not match locations in geometry."
     )
     return(FALSE)
   }
