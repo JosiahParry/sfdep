@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- `std_distance()`, `std_dev_ellipse()`, `center_median()` and `euclidean_median()` now use points on the surface of polygons, as documented.
 - `nb_union()` no longer keeps the no-neighbor `0` next to real neighbors.
 - `emerging_hotspot_analysis()` now returns each result next to the right location when the geometry is not sorted by location ID.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).

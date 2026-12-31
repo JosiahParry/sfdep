@@ -25,6 +25,7 @@
 #' std_dev_ellipse(pnts)
 #' @export
 std_dev_ellipse <- function(geometry) {
+  geometry <- check_polygon(sf::st_geometry(geometry))
   crs <- sf::st_crs(geometry)
   xy <- sf::st_coordinates(geometry)
   cent <- center_mean(geometry)
