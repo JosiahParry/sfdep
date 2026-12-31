@@ -168,7 +168,7 @@ ellip_cent <- std_dev_ellipse(pnts)
 ellip <- st_ellipse(ellip_cent, 
            ellip_cent$sx, 
            ellip_cent$sy, 
-           ellip_cent$theta) 
+           -ellip_cent$theta) 
 
 plot(ellip)
 plot(pnts, add = TRUE)

@@ -14,11 +14,11 @@ st_ellipse(geometry, sx, sy, rotation = 0, n = 100)
 
 \item{y}{latitude of center point}
 
-\item{sx}{radius of major axis}
+\item{sx}{semi-axis radius along the x-axis before rotation}
 
-\item{sy}{radius of minor axis}
+\item{sy}{semi-axis radius along the y-axis before rotation}
 
-\item{rotation}{the degree of rotation of the ellipse}
+\item{rotation}{rotation angle in degrees, measured counterclockwise. Pass \code{-theta} when using \code{\link[=std_dev_ellipse]{std_dev_ellipse()}}, which returns \code{theta} in degrees clockwise from north.}
 
 \item{n}{the number of coordinates to generate for the ellipse}
 
@@ -28,7 +28,7 @@ st_ellipse(geometry, sx, sy, rotation = 0, n = 100)
 an sf object
 }
 \description{
-Generate an ellipse from center coordinates, major and minor axis radii, and angle rotation.
+Generate an ellipse from center coordinates, x and y semi-axis radii, and rotation angle.
 }
 \details{
 \code{\link[=ellipse]{ellipse()}} returns a matrix of point locations defining the ellipse. \code{\link[=st_ellipse]{st_ellipse()}} returns an sf object with LINE geography of the ellipse. Increasing n increases the number of points generated to define the ellipse shape.

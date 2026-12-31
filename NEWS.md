@@ -1,5 +1,6 @@
 # sfdep (development version)
 
+- Documented rotation units and sign conventions for `ellipse()`, `st_ellipse()`, and `std_dev_ellipse()`, corrected swapped `sx`/`sy` descriptions in `std_dev_ellipse()`, and negated `theta` in the Version 0.2.0 article example (#56).
 - `nb_union()` no longer keeps the no-neighbor `0` next to real neighbors.
 - `emerging_hotspot_analysis()` now returns each result next to the right location when the geometry is not sorted by location ID.
 - `complete_spacetime_cube()` no longer breaks grouped data (#40).

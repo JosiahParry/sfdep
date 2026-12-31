@@ -5,14 +5,14 @@
 
 #' Create an Ellipse
 #'
-#' Generate an ellipse from center coordinates, major and minor axis radii, and angle rotation.
+#' Generate an ellipse from center coordinates, x and y semi-axis radii, and rotation angle.
 #'
 #' @param geometry an sf `ST_POINT` geometry. Can be `sfg`, `sfc`, or `sf` object
 #' @param x longitude of center point
 #' @param y latitude of center point
-#' @param sx radius of major axis
-#' @param sy radius of minor axis
-#' @param rotation the degree of rotation of the ellipse
+#' @param sx semi-axis radius along the x-axis before rotation
+#' @param sy semi-axis radius along the y-axis before rotation
+#' @param rotation rotation angle in degrees, measured counterclockwise. Pass `-theta` when using [std_dev_ellipse()], which returns `theta` in degrees clockwise from north.
 #' @param n the number of coordinates to generate for the ellipse
 #'
 #' @details
